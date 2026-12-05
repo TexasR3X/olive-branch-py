@@ -1,0 +1,192 @@
+from enum import StrEnum
+
+class Book:
+    """
+    Book of scripture.
+
+    Attributes:
+        name (Book.Name): Name of the book.
+        chapter_lens (tuple[None, int, int, int, ...]): The lengths of each chapter in the book.
+    """
+
+    def __init__(self, name: Book.Name, chapter_lens: tuple):
+        """
+        **Important Note:** \\
+        This constructor is only ment to be called at project start up,
+        by Olive Branch. Calling it later with likely result in errors.
+        """
+
+        self.name = name
+        self.chapter_lens = chapter_lens
+        self._order: int | None = None
+
+    def __eq__(self, other: object):
+        return isinstance(other, Book) and self.name == other.name
+
+    def __lt__(self, other: Book):
+        return self != other and self.order < other.order
+
+    def __le__(self, other: Book):
+        return self == other or self < other
+
+    def __gt__(self, other: Book):
+        return self != other and self.order > other.order
+
+    def __ge__(self, other: Book):
+        return self == other or self > other
+
+    def __len__(self):
+        return len(self.chapter_lens)
+
+    def __str__(self):
+        return str(self.name)
+
+    def __repr__(self):
+        return f"Book({self.name})"
+
+    @property
+    def order(self):
+        """
+        Getter that gets the order of the book with regard to the other books.
+
+        Note that `self.order` will likely change in the future.
+        """
+
+        # **Internal Developer Note:**
+        # This getter acts as a lazy loader for the order, which is nessesary
+        # because all instances of `Book` are created before `BOOK_OF_MORMON_BOOKS`
+        # is declared. `self.order` should be changed eventually though.
+
+        if self._order is None:
+            self._order = BOOK_OF_MORMON_BOOKS.index(self)
+
+        return self._order
+
+    @property
+    def next_book(self) -> Book:
+        """
+        Getter that gets the next book.
+
+        Raises:
+            IndexError: When called by the very last book.
+        """
+
+        return BOOK_OF_MORMON_BOOKS[self.order + 1] # type: ignore
+
+    class Name(StrEnum):
+        """
+        Name of a books of scripture.
+        """
+
+        FIRST_NEPHI = "1 Nephi"
+        SECOND_NEPHI = "2 Nephi"
+        JACOB = "Jacob"
+        ENOS = "Enos"
+        JAROM = "Jarom"
+        OMNI = "Omni"
+        WORDS_OF_MORMON = "Words of Mormon"
+        MOSIAH = "Mosiah"
+        ALMA = "Alma"
+        HELAMAN = "Helaman"
+        THIRD_NEPHI = "3 Nephi"
+        FOURTH_NEPHI = "4 Nephi"
+        MORMON = "Mormon"
+        ETHER = "Ether"
+        MORONI = "Moroni"
+
+FIRST_NEPHI = Book(
+    Book.Name.FIRST_NEPHI,
+    chapter_lens=(None, 20, 24, 31, 38, 22, 6, 22, 38, 6, 22, 36, 23, 42, 30, 36, 39, 55, 25, 24, 22, 26, 31)
+)
+
+SECOND_NEPHI = Book(
+    Book.Name.SECOND_NEPHI,
+    chapter_lens=(None, 32, 30, 25, 35, 34, 18, 11, 25, 54, 25, 8, 22, 26, 6, 30, 13, 25, 22, 21, 34, 16, 6, 22, 32, 30, 33, 35, 32, 14, 18, 21, 9, 15)
+)
+
+JACOB = Book(
+    Book.Name.JACOB,
+    chapter_lens=(None, 19, 35, 14, 18, 77, 13, 27)
+)
+
+ENOS = Book(
+    Book.Name.ENOS,
+    chapter_lens=(None, 27)
+)
+
+JAROM = Book(
+    Book.Name.JAROM,
+    chapter_lens=(None, 15)
+)
+
+OMNI = Book(
+    Book.Name.OMNI,
+    chapter_lens=(None, 30)
+)
+
+WORDS_OF_MORMON = Book(
+    Book.Name.WORDS_OF_MORMON,
+    chapter_lens=(None, 18)
+)
+
+MOSIAH = Book(
+    Book.Name.MOSIAH,
+    chapter_lens=(None, 18, 41, 27, 30, 15, 7, 33, 21, 19, 22, 29, 37, 24, 12, 31, 15, 20, 35, 29, 26, 36, 16, 39, 25, 24, 39, 37, 19, 47)
+)
+
+ALMA = Book(
+    Book.Name.ALMA,
+    chapter_lens=(None, 33, 38, 27, 20, 62, 8, 27, 32, 34, 32, 46, 37, 31, 29, 19, 21, 39, 43, 36, 30, 23, 35, 18, 30, 17, 37, 30, 14, 17, 60, 38, 43, 23, 41, 16, 30, 47, 15, 19, 26, 15, 31, 54, 24, 24, 41, 36, 25, 30, 40, 37, 40, 23, 24, 35, 57, 36, 41, 13, 36, 21, 52, 17)
+)
+
+HELAMAN = Book(
+    Book.Name.HELAMAN,
+    chapter_lens=(None, 34, 14, 37, 26, 52, 41, 29, 28, 41, 19, 38, 26, 39, 31, 17, 25)
+)
+
+THIRD_NEPHI = Book(
+    Book.Name.THIRD_NEPHI,
+    chapter_lens=(None, 30, 19, 26, 33, 26, 30, 26, 25, 22, 19, 41, 48, 34, 27, 24, 20, 25, 39, 36, 46, 29, 17, 14, 18, 6, 21, 33, 40, 9, 2)
+)
+
+FOURTH_NEPHI = Book(
+    Book.Name.FOURTH_NEPHI,
+    chapter_lens=(None, 49)
+)
+
+MORMON = Book(
+    Book.Name.MORMON,
+    chapter_lens=(None, 19, 29, 22, 23, 24, 22, 10, 41, 37)
+)
+
+ETHER = Book(
+    Book.Name.ETHER,
+    chapter_lens=(None, 43, 25, 28, 19, 6, 30, 27, 26, 35, 34, 23, 41, 31, 31, 34)
+)
+
+MORONI = Book(
+    Book.Name.MORONI,
+    chapter_lens=(None, 4, 3, 4, 3, 2, 9, 48, 30, 26, 34)
+)
+
+BOOK_OF_MORMON_BOOKS = (
+    None,
+    FIRST_NEPHI,
+    SECOND_NEPHI,
+    JACOB,
+    ENOS,
+    JAROM,
+    OMNI,
+    WORDS_OF_MORMON,
+    MOSIAH,
+    ALMA,
+    HELAMAN,
+    THIRD_NEPHI,
+    FOURTH_NEPHI,
+    MORMON,
+    ETHER,
+    MORONI
+)
+"""
+Tuple of all the books of scripture in the Book of Mormon.
+"""
