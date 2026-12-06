@@ -1,5 +1,5 @@
 from enum import Enum
-from olive_branch.regexes import REGEX_NUM
+from olive_branch.parsing.regexes import REGEX_NUM
 
 class ScriptureReference:
     """
