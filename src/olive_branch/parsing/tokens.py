@@ -1,51 +1,76 @@
-class RootToken:
-    def __init__(self, books: list[BookToken | BookRangeToken]):
-        self.books = books
+from olive_branch.books import Book, get_book_from_str
 
-    def __repre__(self):
-        return f"RootToken{self.books}"
+class Token:
+    def get_book(self) -> Book:
+        raise Exception("`Token` isn't a `BookToken`")
 
-class BookToken:
-    def __init__(self, chapters: list[ChapterToken | ChapterRangeToken]):
-        self.chapters = chapters
+    def get_num(self) -> int:
+        raise Exception("`Token` isn't a `ChapterToken` or `VerseToken`")
 
-    def __repre__(self):
-        return f"BookToken{self.chapters}"
+class BookToken(Token):
+    def __init__(self, name: str):
+        self.book = get_book_from_str(name)
 
-class BookRangeToken:
-    def __init__(self, first: BookToken, last: BookToken):
-        self.first = first
-        self.last = last
+    def get_book(self):
+        return self.book
 
-    def __repre__(self):
-        return f"BookRangeToken({self.first}, {self.last})"
 
-class ChapterToken:
-    def __init__(self, verses: list[VerseToken | VerseRangeToken]):
-        self.verses = verses
+class ChapterToken(Token):
+    def __init__(self, num: int):
+        self.num = num
 
-    def __repre__(self):
-        return f"ChapterToken{self.verses}"
+    def get_num(self):
+        return self.num
 
-class ChapterRangeToken:
-    def __init__(self, first: ChapterToken, last: ChapterToken):
-        self.first = first
-        self.last = last
+class VerseToken(Token):
+    def __init__(self, num: int):
+        self.num = num
 
-    def __repre__(self):
-        return f"ChapterRangeToken({self.first}, {self.last})"
+    def get_num(self):
+        return self.num
 
-class VerseToken:
-    def __init__(self, verse: int):
-        self.verse = verse
+class RangeToken(Token):
+    def __init__(self, range_type: type[BookToken] | type[ChapterToken] | type[VerseToken]):
+        self.range_type = range_type
 
-    def __repre__(self):
-        return f"VerseToken({self.verse})"
+class TokenList:
+    def __init__(self):
+        self.tokens: list[Token] = []
 
-class VerseRangeToken:
-    def __init__(self, first: VerseToken, last: VerseToken):
-        self.first = first
-        self.last = last
+    def __eq__(self, other: object):
+        return isinstance(other, TokenList) and self.tokens == other.tokens
 
-    def __repre__(self):
-        return f"VerseRangeToken({self.first}, {self.last})"
+    def __repr__(self):
+        return f"TokenList{self.tokens}"
+
+    def add_book(self, name: str | None):
+        if name is None:
+            raise Exception("Cannot pass `None` into `TokenList.add_book()`")
+
+        self.tokens.append(BookToken(name))
+
+    def add_chapter(self, num: int | None):
+        if num is None:
+            raise Exception("Cannot pass `None` into `TokenList.add_chapter()`")
+
+        self.tokens.append(ChapterToken(num))
+
+    def add_verse(self, num: int | None):
+        if num is None:
+            raise Exception("Cannot pass `None` into `TokenList.add_verse()`")
+
+        self.tokens.append(VerseToken(num))
+
+    def uproot_tokens_with_range(self, type_to_uproot: type[BookToken] | type[ChapterToken] | type[VerseToken]):
+        i = len(self.tokens) - 1
+
+        for _ in (0, 1):
+            while i >= 0:
+                if isinstance(self.tokens[i], type_to_uproot):
+                    break
+
+                i -= 1
+            else:
+                raise Exception(f"Failed to insert range")
+
+        self.tokens.insert(i, RangeToken(type_to_uproot))
