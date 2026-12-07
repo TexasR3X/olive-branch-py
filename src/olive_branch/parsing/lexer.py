@@ -1,17 +1,17 @@
 from olive_branch.parsing.string_iterator import StringIterator
 from olive_branch.parsing.tokens import BookToken, ChapterToken, TokenList, VerseToken
 
-class Parser:
+class Lexer:
     def __init__(self, string: str):
         self.it = StringIterator(string)
         self._tokens = TokenList()
 
-    def parse(self):
-        self._parse_book()
+    def lex(self):
+        self._lex_book()
 
         return self._tokens
 
-    def _parse_book(self, name: str | None = None):
+    def _lex_book(self, name: str | None = None):
         if name is None:
             name = self.it.get_name(ex=Exception("Expected a book name"))
 
@@ -20,7 +20,7 @@ class Parser:
         if self.it.get_end():
             pass
         elif self.it.get_char(";"):
-            self._parse_book()
+            self._lex_book()
         elif self.it.get_dash():
             name = self.it.get_name(ex=Exception("Expected a book name"))
 
@@ -30,9 +30,9 @@ class Parser:
         else:
             num = self.it.get_num(ex=Exception("Expected a number, dash, simicolon, or string terminator"))
 
-            self._parse_chapter(num)
+            self._lex_chapter(num)
 
-    def _parse_chapter(self, num: int | None = None):
+    def _lex_chapter(self, num: int | None = None):
         if num is None:
             num = self.it.get_num(ex=Exception("Expected a chapter number"))
 
@@ -41,15 +41,15 @@ class Parser:
         if self.it.get_end():
             pass
         elif self.it.get_char(";"):
-            self._parse_book_or_chapter()
+            self._lex_book_or_chapter()
         elif self.it.get_dash():
-            self._parse_chapter_range()
+            self._lex_chapter_range()
         else:
             num = self.it.get_char(":", ex=Exception("Expected a dash, colon, simicolon, or string terminator"))
 
-            self._parse_verse(num)
+            self._lex_verse(num)
 
-    def _parse_verse(self, num: int | None = None):
+    def _lex_verse(self, num: int | None = None):
         if num is None:
             num = self.it.get_num(ex=Exception("Expected a verse number"))
 
@@ -58,23 +58,23 @@ class Parser:
         if self.it.get_end():
             pass
         elif self.it.get_char(","):
-            self._parse_verse()
+            self._lex_verse()
         elif self.it.get_dash():
-            self._parse_verse_range()
+            self._lex_verse_range()
         else:
             self.it.get_char(";", ex=Exception("Expected a dash, comma, simicolon, or string terminator"))
 
-            self._parse_book_or_chapter()
+            self._lex_book_or_chapter()
 
-    def _parse_book_or_chapter(self):
+    def _lex_book_or_chapter(self):
         if name := self.it.get_name():
-            self._parse_book(name)
+            self._lex_book(name)
         else:
             num = self.it.get_num(ex=Exception("Expected a book name or chapter number"))
 
-            self._parse_chapter(num)
+            self._lex_chapter(num)
 
-    def _parse_chapter_range(self):
+    def _lex_chapter_range(self):
         if name := self.it.get_name():
             self._tokens.add_book(name)
 
@@ -97,9 +97,9 @@ class Parser:
 
         self.it.get_char(";", ex=Exception("Expected a simicolon"))
 
-        self._parse_book_or_chapter()
+        self._lex_book_or_chapter()
 
-    def _parse_verse_range(self):
+    def _lex_verse_range(self):
         if name := self.it.get_name():
             self._tokens.add_book(name)
 
@@ -133,11 +133,11 @@ class Parser:
                 if self.it.get_end():
                     pass
                 elif self.it.get_char(","):
-                    self._parse_verse()
+                    self._lex_verse()
                 else:
                     self.it.get_char(";", ex=Exception("Expected a comma, simicolon, or string terminator"))
 
-                    self._parse_book_or_chapter()
+                    self._lex_book_or_chapter()
 
 def parse(string: str):
-    return Parser(string).parse()
+    return Lexer(string).lex()
