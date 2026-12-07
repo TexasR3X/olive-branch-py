@@ -210,9 +210,16 @@ BOOK_OF_MORMON_BOOKS = (
 Tuple of all the books of scripture in the Book of Mormon.
 """
 
-def get_book_from_str(string: str):
+def get_book_from_str(name: str):
+    """
+    Gets the book that matches the inputted book name.
+
+    Args:
+        name (str): Name of a book.
+    """
+
     for book in BOOK_OF_MORMON_BOOKS:
-        if book is not None and book.regex.fullmatch(string):
+        if book is not None and book.regex.fullmatch(name):
             return book
 
-    raise Exception("String doesn't match any book")
+    raise Exception("Name doesn't match any book")
