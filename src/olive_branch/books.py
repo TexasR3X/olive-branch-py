@@ -8,7 +8,7 @@ class Book:
 
     Attributes:
         name (Book.Name): Name of the book.
-        regex (re.Pattern[str]): A regex matching the book's name.
+        regex (re.Pattern[str]): Regex matching the book's name.
         chapter_lens (tuple[None, int, int, int, ...]): The lengths of each chapter in the book.
     """
 
