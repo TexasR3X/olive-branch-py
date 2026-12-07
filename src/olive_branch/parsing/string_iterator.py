@@ -1,4 +1,5 @@
-from olive_branch.parsing.regexes import REGEX_ALPHA_OR_NUM, REGEX_ALPHA_OR_WHITESPACE, REGEX_WHITESPACE
+from olive_branch.utils import add_exception_functionality
+from olive_branch.parsing.regexes import REGEX_ALPHA_OR_WHITESPACE, REGEX_NUM, REGEX_WHITESPACE
 
 class StringIterator:
     def __init__(self, string: str):
@@ -19,18 +20,67 @@ class StringIterator:
         while self.not_done and REGEX_WHITESPACE.fullmatch(self.peak()):
             self._index += 1
 
-    def get_next_name(self) -> str:
+    @add_exception_functionality
+    def get_name(self, *, ex: Exception | None = None):
         self.skip_whitespace()
 
-        if self.not_done and REGEX_ALPHA_OR_NUM.fullmatch(self.peak()):
-            return self.next() + self._get_next_name__helper()
+        return self._get_num_helper() + self._get_name_helper() or None
 
-        return ""
-    def _get_next_name__helper(self) -> str:
+    def _get_name_helper(self) -> str:
         if self.not_done and REGEX_ALPHA_OR_WHITESPACE.fullmatch(self.peak()):
-            return self.next() + self._get_next_name__helper()
+            return self.next() + self._get_name_helper()
 
         return ""
+
+    @add_exception_functionality
+    def get_num(self, *, ex: Exception | None = None):
+        self.skip_whitespace()
+
+        if (num := self._get_num_helper()) == "":
+            return None
+
+        return int(num)
+
+    def _get_num_helper(self) -> str:
+        if self.not_done and REGEX_NUM.fullmatch(self.peak()):
+            return self.next() + self._get_num_helper()
+
+        return ""
+
+    @add_exception_functionality
+    def get_char(self, char: str, *, ex: Exception | None = None):
+        self.skip_whitespace()
+
+        if self.not_done and self.peak() == char:
+            self._index += 1
+
+            return True
+
+        return False
+
+    @add_exception_functionality
+    def get_dash(self, *, ex: Exception | None = None):
+        self.skip_whitespace()
+
+        if self.is_done:
+            return False
+
+        index_before = self._index
+
+        while self.not_done:
+            match self.peak():
+                case "-" | "\u2010" | "\u2011" | "\u2012" | "\u2013" | "\u2014" | "\u2015" | "\u2212" | "\u2E3A" | "\u2E3B":
+                    self._index += 1
+                case _:
+                    break
+
+        return index_before < self._index
+
+    @add_exception_functionality
+    def get_end(self, *, ex: Exception | None = None):
+        self.skip_whitespace()
+
+        return self.is_done
 
     @property
     def not_done(self):
