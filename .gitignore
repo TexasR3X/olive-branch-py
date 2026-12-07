@@ -46,4 +46,4 @@ Thumbs.db
 *.log
 
 # Other
-*.manual_test.py
+*__manual_test.py
