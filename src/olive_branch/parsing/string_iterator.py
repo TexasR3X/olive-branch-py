@@ -1,5 +1,5 @@
 from olive_branch.utils import add_exception_functionality
-from olive_branch.parsing.regexes import REGEX_ALPHA_OR_WHITESPACE, REGEX_NUM, REGEX_WHITESPACE
+from olive_branch.parsing.regexes import REGEX_ALPHA_WHITESPACE_OR_DOT, REGEX_NUM, REGEX_WHITESPACE
 
 class StringIterator:
     def __init__(self, string: str):
@@ -27,7 +27,7 @@ class StringIterator:
         return self._get_num_helper() + self._get_name_helper() or None
 
     def _get_name_helper(self) -> str:
-        if self.not_done and REGEX_ALPHA_OR_WHITESPACE.fullmatch(self.peak()):
+        if self.not_done and REGEX_ALPHA_WHITESPACE_OR_DOT.fullmatch(self.peak()):
             return self.next() + self._get_name_helper()
 
         return ""
