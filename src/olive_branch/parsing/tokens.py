@@ -11,13 +11,24 @@ class BookToken(Token):
     def __init__(self, name: str):
         self.book = get_book_from_str(name)
 
+    def __eq__(self, other: object):
+        return isinstance(other, BookToken) and self.book == other.book
+
+    def __repr__(self):
+        return f"BookToken({(self.book)})"
+
     def get_book(self):
         return self.book
-
 
 class ChapterToken(Token):
     def __init__(self, num: int):
         self.num = num
+
+    def __eq__(self, other: object):
+        return isinstance(other, ChapterToken) and self.num == other.num
+
+    def __repr__(self):
+        return f"ChapterToken({(self.num)})"
 
     def get_num(self):
         return self.num
@@ -26,12 +37,24 @@ class VerseToken(Token):
     def __init__(self, num: int):
         self.num = num
 
+    def __eq__(self, other: object):
+        return isinstance(other, VerseToken) and self.num == other.num
+
+    def __repr__(self):
+        return f"VerseToken({(self.num)})"
+
     def get_num(self):
         return self.num
 
 class RangeToken(Token):
     def __init__(self, range_type: type[BookToken] | type[ChapterToken] | type[VerseToken]):
         self.range_type = range_type
+
+    def __eq__(self, other: object):
+        return isinstance(other, RangeToken) and self.range_type == other.range_type
+
+    def __repr__(self):
+        return f"RangeToken({(self.range_type.__name__)})"
 
 class TokenList:
     def __init__(self):
