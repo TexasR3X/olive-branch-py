@@ -45,9 +45,9 @@ class Lexer:
         elif self.it.get_dash():
             self._lex_chapter_range()
         else:
-            num = self.it.get_char(":", ex=Exception("Expected a dash, colon, simicolon, or string terminator"))
+            self.it.get_char(":", ex=Exception("Expected a dash, colon, simicolon, or string terminator"))
 
-            self._lex_verse(num)
+            self._lex_verse()
 
     def _lex_verse(self, num: int | None = None):
         if num is None:
