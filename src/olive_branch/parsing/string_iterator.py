@@ -24,7 +24,13 @@ class StringIterator:
     def get_name(self, *, ex: Exception | None = None):
         self.skip_whitespace()
 
-        return self._get_num_helper() + self._get_name_helper() or None
+        num_prefix = self._get_num_helper()
+
+        self.skip_whitespace()
+
+        rest_of_name = self._get_name_helper()
+
+        return num_prefix + rest_of_name if rest_of_name else None
 
     def _get_name_helper(self) -> str:
         if self.not_done and REGEX_ALPHA_WHITESPACE_OR_DOT.fullmatch(self.peak()):
@@ -84,7 +90,7 @@ class StringIterator:
 
     @property
     def not_done(self):
-        return self._index + 1 < len(self.str)
+        return self._index < len(self.str)
 
     @property
     def is_done(self):
