@@ -97,3 +97,11 @@ class TokenList:
                 raise Exception(f"Failed to insert range")
 
         self.tokens.insert(i, RangeToken(type_to_uproot))
+
+    @staticmethod
+    def create_from_list(tokens: list[Token]):
+        token_list = TokenList()
+
+        token_list.tokens = tokens
+
+        return token_list
