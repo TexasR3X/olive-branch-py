@@ -1,21 +1,61 @@
+import pytest
+from olive_branch.books import ALMA, ENOS, HELAMAN, MORONI, OMNI, THIRD_NEPHI
 from olive_branch.parsing.lexer import parse
-from olive_branch.parsing.tokens import ChapterToken, RangeToken, TokenList
+from olive_branch.parsing.tokens import BookToken, ChapterToken, RangeToken, TokenList, VerseToken
+from olive_branch.verses import Verse, VerseCollection, VerseRange
 
-def test_parser_1():
-    expected = TokenList()
+lexer_parser_cases = [
+    (
+        "Alma 3:4",
+        TokenList.create_from_list([
+            BookToken("Alma"),
+            ChapterToken(3),
+            VerseToken(4)
+        ]),
+        VerseCollection([
+            Verse(ALMA, 3, 4)
+        ], assume_verses_are_sorted=True)
+    ),
+    (
+        "Omni",
+        TokenList.create_from_list([
+            BookToken("Omni")
+        ]),
+        VerseCollection([
+            VerseRange(Verse(OMNI, 1, 1), Verse(OMNI, 1, 30))
+        ], assume_verses_are_sorted=True)
+    ),
+    (
+        "3 Ne. 8--11",
+        TokenList.create_from_list([
+            BookToken("3 Nephi"),
+            RangeToken(ChapterToken),
+            ChapterToken(8),
+            ChapterToken(11)
+        ]),
+        VerseCollection([
+            VerseRange(Verse(THIRD_NEPHI, 8, 1), Verse(THIRD_NEPHI, 11, 41))
+        ], assume_verses_are_sorted=True)
+    ),
+    (
+        " Enos 1:5-Hel.6: 24  ;Moroni    ",
+        TokenList.create_from_list([
+            RangeToken(BookToken),
+            BookToken("Enos"),
+            ChapterToken(1),
+            VerseToken(5),
+            BookToken("Helaman"),
+            ChapterToken(6),
+            VerseToken(24),
+            BookToken("Moroni")
+        ]),
+        VerseCollection([
+            VerseRange(Verse(ENOS, 1, 5), Verse(HELAMAN, 6, 24)),
+            VerseRange(Verse(MORONI, 1, 1), Verse(MORONI, 10, 34))
+        ], assume_verses_are_sorted=True)
+    )
+]
 
-    expected.add_book("Alma")
-    expected.add_chapter(3)
-    expected.add_verse(4)
-
-    assert parse("Alma 3:4") == expected
-
-def test_parser_2():
-    expected = TokenList()
-
-    expected.add_book("3 Ne.")
-    expected.tokens.append(RangeToken(ChapterToken))
-    expected.add_chapter(8)
-    expected.add_chapter(11)
-
-    assert parse("3 Ne. 8--11") == expected
+@pytest.mark.parametrize("input, expected, _", lexer_parser_cases)
+def test_parser(input, expected, _):
+    assert parse(input) == expected
