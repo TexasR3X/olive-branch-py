@@ -85,14 +85,14 @@ class TokenList:
         self.tokens.append(VerseToken(num))
 
     def uproot_tokens_with_range(self, type_to_uproot: type[BookToken] | type[ChapterToken] | type[VerseToken]):
-        i = len(self.tokens) - 1
+        i = len(self.tokens)
 
         for _ in (0, 1):
-            while i >= 0:
+            while i > 0:
+                i -= 1
+
                 if isinstance(self.tokens[i], type_to_uproot):
                     break
-
-                i -= 1
             else:
                 raise Exception(f"Failed to insert range")
 
