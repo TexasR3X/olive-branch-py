@@ -111,9 +111,14 @@ class Lexer:
 
             num = self.it.get_num(ex=Exception("Expected a verse number"))
 
-            self._tokens.add_chapter(num)
+            self._tokens.add_verse(num)
 
             self._tokens.uproot_tokens_with_range(BookToken)
+
+            if not self.it.get_end():
+                self.it.get_char(";", ex=Exception("Expected a simicolon"))
+
+                self._lex_book()
         else:
             num = self.it.get_num(ex=Exception("Expected a book name, chapter number, or verse number"))
 
@@ -125,6 +130,11 @@ class Lexer:
                 self._tokens.add_verse(num)
 
                 self._tokens.uproot_tokens_with_range(ChapterToken)
+
+                if not self.it.get_end():
+                    self.it.get_char(";", ex=Exception("Expected a simicolon"))
+
+                    self._lex_book_or_chapter()
             else:
                 self._tokens.add_verse(num)
 
