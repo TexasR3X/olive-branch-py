@@ -24,13 +24,18 @@ class StringIterator:
     def get_name(self, *, ex: Exception | None = None):
         self.skip_whitespace()
 
+        index_before = self._index
+
         num_prefix = self._get_num_helper()
 
         self.skip_whitespace()
 
-        rest_of_name = self._get_name_helper()
+        if rest_of_name := self._get_name_helper():
+            return num_prefix + rest_of_name
 
-        return num_prefix + rest_of_name if rest_of_name else None
+        self._index = index_before
+
+        return None
 
     def _get_name_helper(self) -> str:
         if self.not_done and REGEX_ALPHA_WHITESPACE_OR_DOT.fullmatch(self.peak()):
