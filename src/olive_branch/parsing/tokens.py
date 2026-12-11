@@ -58,50 +58,56 @@ class RangeToken(Token):
 
 class TokenList:
     def __init__(self):
-        self.tokens: list[Token] = []
+        self._tokens: list[Token] = []
 
     def __eq__(self, other: object):
-        return isinstance(other, TokenList) and self.tokens == other.tokens
+        return isinstance(other, TokenList) and self._tokens == other._tokens
 
     def __repr__(self):
-        return f"TokenList{self.tokens}"
+        return f"TokenList{self._tokens}"
+
+    def __len__(self):
+        return len(self._tokens)
+
+    def __getitem__(self, index: int):
+        return self._tokens[index]
 
     def add_book(self, name: str | None):
         if name is None:
             raise Exception("Cannot pass `None` into `TokenList.add_book()`")
 
-        self.tokens.append(BookToken(name))
+        self._tokens.append(BookToken(name))
 
     def add_chapter(self, num: int | None):
         if num is None:
             raise Exception("Cannot pass `None` into `TokenList.add_chapter()`")
 
-        self.tokens.append(ChapterToken(num))
+        self._tokens.append(ChapterToken(num))
 
     def add_verse(self, num: int | None):
         if num is None:
             raise Exception("Cannot pass `None` into `TokenList.add_verse()`")
 
-        self.tokens.append(VerseToken(num))
+        self._tokens.append(VerseToken(num))
 
     def uproot_tokens_with_range(self, type_to_uproot: type[BookToken] | type[ChapterToken] | type[VerseToken]):
-        i = len(self.tokens)
+        i = len(self)
 
         for _ in (0, 1):
             while i > 0:
                 i -= 1
 
-                if isinstance(self.tokens[i], type_to_uproot):
+                if isinstance(self[i], type_to_uproot):
                     break
             else:
                 raise Exception(f"Failed to insert range")
 
-        self.tokens.insert(i, RangeToken(type_to_uproot))
+        self._tokens.insert(i, RangeToken(type_to_uproot))
 
     @staticmethod
     def create_from_list(tokens: list[Token]):
         token_list = TokenList()
 
-        token_list.tokens = tokens
+        token_list._tokens = tokens
 
         return token_list
