@@ -2,11 +2,12 @@ from collections.abc import Sequence
 import functools
 from typing import Callable
 from olive_branch.parsing.regexes import REGEX_ALPHA_WHITESPACE_OR_DOT, REGEX_NUM, REGEX_WHITESPACE
+from olive_branch.parsing.tokens import BookToken, ChapterToken, Token, TokenList, VerseToken
 
-def peak[S: Sequence, R](it: OliveBranchIterator[S, R]) -> R:
+def peak[S: Sequence, E](it: OliveBranchIterator[S, E]) -> E:
     return it._sequence[it._index] 
 
-class OliveBranchIterator[SequenceType: Sequence, ReturnType]:
+class OliveBranchIterator[SequenceType: Sequence, ElementType]:
     def __init__(self, sequence: SequenceType):
         self._sequence = sequence
         self._index = 0
@@ -14,7 +15,7 @@ class OliveBranchIterator[SequenceType: Sequence, ReturnType]:
     def __iter__(self):
         return self
 
-    def __next__(self) -> ReturnType:
+    def __next__(self) -> ElementType:
         cur_item = peak(self)
 
         self._index += 1
@@ -137,4 +138,40 @@ class StringIterator(OliveBranchIterator[str, str]):
 
     @OliveBranchIterator.create_expect_method_from(try_get_end)
     def expect_get_end(self, *, err: str | None = None) -> bool:
+        ...
+
+class TokenIterator(OliveBranchIterator[TokenList, Token]):
+    @staticmethod
+    def create_try_get_token_method[**P, R](try_get_fn: Callable[P, R]) -> Callable[P, R]:
+        @functools.wraps(try_get_fn)
+        def wrapper(self):
+            if peak(self) is None:
+                return None
+
+            return next(self) if isinstance(peak(self), type(R)) else None
+
+        return wrapper # type: ignore
+
+    @create_try_get_token_method
+    def try_get_book(self) -> BookToken | None:
+        ...
+
+    @create_try_get_token_method
+    def try_get_chapter(self) -> ChapterToken | None:
+        ...
+
+    @create_try_get_token_method
+    def try_get_verse(self) -> VerseToken | None:
+        ...
+
+    @OliveBranchIterator.create_expect_method_from(try_get_book)
+    def expect_get_book(self) -> BookToken | None:
+        ...
+
+    @OliveBranchIterator.create_expect_method_from(try_get_chapter)
+    def expect_get_chapter(self) -> ChapterToken | None:
+        ...
+
+    @OliveBranchIterator.create_expect_method_from(try_get_verse)
+    def expect_get_verse(self) -> VerseToken | None:
         ...
