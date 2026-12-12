@@ -31,15 +31,15 @@ class OliveBranchIterator[SequenceType: Sequence, ReturnType]:
 
     @staticmethod
     def create_expect_method_from(try_fn: Callable):
-        def factory(expect_fn: Callable):
+        def factory[**P, R](expect_fn: Callable[P, R]) -> Callable[P, R]:
             @functools.wraps(expect_fn)
             def wrapper(*args, **kwargs):
-                ex: Exception | None = kwargs.pop("ex", None)
+                err: str | None = kwargs.pop("err", None)
 
-                if (result := try_fn(*args, **kwargs)) or ex is None:
+                if (result := try_fn(*args, **kwargs)) or err is None:
                         return result
 
-                raise ex
+                raise Exception(err)
 
             return wrapper
 
@@ -73,7 +73,7 @@ class StringIterator(OliveBranchIterator[str, str]):
         return ""
 
     @OliveBranchIterator.create_expect_method_from(try_get_name)
-    def expect_get_name(self, *, ex: Exception | None = None) -> str:
+    def expect_get_name(self, *, err: str | None = None) -> str:
         ...
 
     def try_get_num(self):
@@ -91,7 +91,7 @@ class StringIterator(OliveBranchIterator[str, str]):
         return ""
 
     @OliveBranchIterator.create_expect_method_from(try_get_num)
-    def expect_get_num(self, *, ex: Exception | None = None) -> int:
+    def expect_get_num(self, *, err: str | None = None) -> int:
         ...
 
     def try_get_char(self, char: str):
@@ -106,7 +106,7 @@ class StringIterator(OliveBranchIterator[str, str]):
 
 
     @OliveBranchIterator.create_expect_method_from(try_get_char)
-    def expect_get_char(self, char: str, *, ex: Exception | None = None) -> bool:
+    def expect_get_char(self, char: str, *, err: str | None = None) -> bool:
         ...
 
     def try_get_dash(self):
@@ -127,7 +127,7 @@ class StringIterator(OliveBranchIterator[str, str]):
         return index_before < self._index
 
     @OliveBranchIterator.create_expect_method_from(try_get_dash)
-    def expect_get_dash(self, *, ex: Exception | None = None) -> bool:
+    def expect_get_dash(self, *, err: str | None = None) -> bool:
         ...
 
     def try_get_end(self):
@@ -136,5 +136,5 @@ class StringIterator(OliveBranchIterator[str, str]):
         return self.is_done
 
     @OliveBranchIterator.create_expect_method_from(try_get_end)
-    def expect_get_end(self, *, ex: Exception | None = None) -> bool:
+    def expect_get_end(self, *, err: str | None = None) -> bool:
         ...
