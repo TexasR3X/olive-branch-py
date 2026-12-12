@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+from typing import overload
 from olive_branch.books import Book, get_book_from_str
 
 class Token:
@@ -56,7 +58,7 @@ class RangeToken(Token):
     def __repr__(self):
         return f"RangeToken({(self.range_type.__name__)})"
 
-class TokenList:
+class TokenList(Sequence[Token]):
     def __init__(self):
         self._tokens: list[Token] = []
 
@@ -69,7 +71,15 @@ class TokenList:
     def __len__(self):
         return len(self._tokens)
 
-    def __getitem__(self, index: int):
+    @overload
+    def __getitem__(self, index: int) -> Token:
+        ...
+
+    @overload
+    def __getitem__(self, index: slice) -> list[Token]:
+        ...
+
+    def __getitem__(self, index: int | slice):
         return self._tokens[index]
 
     def add_book(self, name: str | None):
@@ -100,7 +110,7 @@ class TokenList:
                 if isinstance(self[i], type_to_uproot):
                     break
             else:
-                raise Exception(f"Failed to insert range")
+                raise Exception("Failed to insert range")
 
         self._tokens.insert(i, RangeToken(type_to_uproot))
 
