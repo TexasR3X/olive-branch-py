@@ -6,7 +6,7 @@ class Lexer:
         self.it = StringIterator(string)
         self._tokens = TokenList()
 
-    def lex(self):
+    def _lex(self):
         self._lex_book()
 
         return self._tokens
@@ -149,5 +149,6 @@ class Lexer:
 
                     self._lex_book_or_chapter()
 
-def parse(string: str):
-    return Lexer(string).lex()
+    @staticmethod
+    def lex(string: str):
+        return Lexer(string)._lex()
