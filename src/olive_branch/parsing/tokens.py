@@ -56,7 +56,7 @@ class RangeToken(Token):
         return isinstance(other, RangeToken) and self.range_type == other.range_type
 
     def __repr__(self):
-        return f"RangeToken({(self.range_type.__name__)})"
+        return f"RangeToken({self.range_type.__name__})"
 
 class TokenList(Sequence[Token]):
     def __init__(self):
