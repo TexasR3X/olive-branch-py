@@ -74,7 +74,7 @@ class StringIterator(OliveBranchIterator[str, str]):
         return ""
 
     @OliveBranchIterator.create_expect_method_from(try_get_name)
-    def expect_get_name(self, *, err: str | None) -> str:
+    def expect_get_name(self, *, err: str) -> str:
         ...
 
     def try_get_num(self):
@@ -92,7 +92,7 @@ class StringIterator(OliveBranchIterator[str, str]):
         return ""
 
     @OliveBranchIterator.create_expect_method_from(try_get_num)
-    def expect_get_num(self, *, err: str | None) -> int:
+    def expect_get_num(self, *, err: str) -> int:
         ...
 
     def try_get_char(self, char: str):
@@ -107,7 +107,7 @@ class StringIterator(OliveBranchIterator[str, str]):
 
 
     @OliveBranchIterator.create_expect_method_from(try_get_char)
-    def expect_get_char(self, char: str, *, err: str | None) -> bool:
+    def expect_get_char(self, char: str, *, err: str) -> bool:
         ...
 
     def try_get_dash(self):
@@ -128,7 +128,7 @@ class StringIterator(OliveBranchIterator[str, str]):
         return index_before < self._index
 
     @OliveBranchIterator.create_expect_method_from(try_get_dash)
-    def expect_get_dash(self, *, err: str | None) -> bool:
+    def expect_get_dash(self, *, err: str) -> bool:
         ...
 
     def try_get_end(self):
@@ -137,7 +137,7 @@ class StringIterator(OliveBranchIterator[str, str]):
         return self.is_done
 
     @OliveBranchIterator.create_expect_method_from(try_get_end)
-    def expect_get_end(self, *, err: str | None) -> bool:
+    def expect_get_end(self, *, err: str) -> bool:
         ...
 
 class TokenIterator(OliveBranchIterator[TokenList, Token]):
@@ -169,17 +169,17 @@ class TokenIterator(OliveBranchIterator[TokenList, Token]):
         ...
 
     @OliveBranchIterator.create_expect_method_from(try_get_book)
-    def expect_get_book(self, *, err: str | None) -> BookToken | None:
+    def expect_get_book(self, *, err: str) -> BookToken | None:
         ...
 
     @OliveBranchIterator.create_expect_method_from(try_get_chapter)
-    def expect_get_chapter(self, *, err: str | None) -> ChapterToken | None:
+    def expect_get_chapter(self, *, err: str) -> ChapterToken | None:
         ...
 
     @OliveBranchIterator.create_expect_method_from(try_get_verse)
-    def expect_get_verse(self, *, err: str | None) -> VerseToken | None:
+    def expect_get_verse(self, *, err: str) -> VerseToken | None:
         ...
 
     @OliveBranchIterator.create_expect_method_from(try_get_range)
-    def expect_get_range(self, *, err: str | None) -> RangeToken | None:
+    def expect_get_range(self, *, err: str) -> RangeToken | None:
         ...
