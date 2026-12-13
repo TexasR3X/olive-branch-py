@@ -159,26 +159,29 @@ class VerseCollection:
     Collection of verses. This can be a combination of independent `Verse`s, `VerseRange`s, or both.
 
     Attributes:
-        verses (list[Verse | VerseRange]): The verses in the collection.
+        _verses (list[Verse | VerseRange]): The verses in the collection.
     """
 
-    def __init__(self, verses: list[Verse | VerseRange], *, assume_verses_are_sorted = False, copy_verses = False):
-        if copy_verses:
-            verses = [verse_or_range.copy() for verse_or_range in verses]
+    def __init__(self, verses: list[Verse | VerseRange] | None = None, *, assume_verses_are_sorted = False, copy_verses = False):
+        if verses is None:
+            self._verses = []
+        else:
+            if copy_verses:
+                verses = [verse_or_range.copy() for verse_or_range in verses]
 
-        self.verses = (
-            verses if assume_verses_are_sorted else VerseCollection._organize_verses(verses)
-        )
+            self._verses = (
+                verses if assume_verses_are_sorted else VerseCollection._organize_verses(verses)
+            )
 
     def copy(self):
-        return VerseCollection(self.verses, assume_verses_are_sorted=True, copy_verses=True)
+        return VerseCollection(self._verses, assume_verses_are_sorted=True, copy_verses=True)
 
     def __eq__(self, other: object):
-        return isinstance(other, VerseCollection) and self.verses == other.verses
+        return isinstance(other, VerseCollection) and self._verses == other._verses
 
     # TODO: Update this function to display the verses properly
     def __str__(self):
-        return str(self.verses)
+        return str(self._verses)
 
     def __repr__(self):
         return f"VerseCollection({self})"
