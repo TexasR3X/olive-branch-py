@@ -2,7 +2,7 @@ from collections.abc import Sequence
 import functools
 from typing import Callable
 from olive_branch.parsing.regexes import REGEX_ALPHA_WHITESPACE_OR_DOT, REGEX_NUM, REGEX_WHITESPACE
-from olive_branch.parsing.tokens import BookToken, ChapterToken, Token, TokenList, VerseToken
+from olive_branch.parsing.tokens import BookToken, ChapterToken, RangeToken, Token, TokenList, VerseToken
 
 def peak[S: Sequence, E](it: OliveBranchIterator[S, E]) -> E:
     return it._sequence[it._index] 
@@ -164,14 +164,22 @@ class TokenIterator(OliveBranchIterator[TokenList, Token]):
     def try_get_verse(self) -> VerseToken | None:
         ...
 
+    @create_try_get_token_method
+    def try_get_range(self) -> RangeToken | None:
+        ...
+
     @OliveBranchIterator.create_expect_method_from(try_get_book)
-    def expect_get_book(self) -> BookToken | None:
+    def expect_get_book(self, *, err: str | None = None) -> BookToken | None:
         ...
 
     @OliveBranchIterator.create_expect_method_from(try_get_chapter)
-    def expect_get_chapter(self) -> ChapterToken | None:
+    def expect_get_chapter(self, *, err: str | None = None) -> ChapterToken | None:
         ...
 
     @OliveBranchIterator.create_expect_method_from(try_get_verse)
-    def expect_get_verse(self) -> VerseToken | None:
+    def expect_get_verse(self, *, err: str | None = None) -> VerseToken | None:
+        ...
+
+    @OliveBranchIterator.create_expect_method_from(try_get_range)
+    def expect_get_range(self, *, err: str | None = None) -> RangeToken | None:
         ...
