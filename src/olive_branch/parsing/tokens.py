@@ -82,22 +82,13 @@ class TokenList(Sequence[Token]):
     def __getitem__(self, index: int | slice):
         return self._tokens[index]
 
-    def add_book(self, name: str | None):
-        if name is None:
-            raise Exception("Cannot pass `None` into `TokenList.add_book()`")
-
+    def add_book(self, name: str):
         self._tokens.append(BookToken(name))
 
-    def add_chapter(self, num: int | None):
-        if num is None:
-            raise Exception("Cannot pass `None` into `TokenList.add_chapter()`")
-
+    def add_chapter(self, num: int):
         self._tokens.append(ChapterToken(num))
 
-    def add_verse(self, num: int | None):
-        if num is None:
-            raise Exception("Cannot pass `None` into `TokenList.add_verse()`")
-
+    def add_verse(self, num: int):
         self._tokens.append(VerseToken(num))
 
     def uproot_tokens_with_range(self, type_to_uproot: type[BookToken] | type[ChapterToken] | type[VerseToken]):
