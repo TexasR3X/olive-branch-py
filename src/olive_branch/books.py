@@ -39,9 +39,6 @@ class Book:
     def __ge__(self, other: Book):
         return self == other or self > other
 
-    def __len__(self):
-        return len(self.chapter_lens)
-
     def __str__(self):
         return str(self.name)
 
@@ -65,6 +62,10 @@ class Book:
             self._order = BOOK_OF_MORMON_BOOKS.index(self)
 
         return self._order
+
+    @property
+    def chapter_count(self):
+        return len(self.chapter_lens) - 1
 
     @property
     def next_book(self) -> Book:
