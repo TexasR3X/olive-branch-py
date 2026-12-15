@@ -198,7 +198,7 @@ class Parser:
             verse_num_2 = book_2.chapter_lens[chapter_2]
         else:
             verse_num_1 = verse_tokens[0].get_num()
-            verse_num_2 = verse_tokens[0].get_num()
+            verse_num_2 = verse_tokens[1].get_num()
 
         # Create the `VerseRange`, and add it to `verses`
         first_verse = Verse(book_1, chapter_1, verse_num_1)
