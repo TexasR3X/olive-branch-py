@@ -182,7 +182,7 @@ class Parser:
             if self._current_chapter is None:
                 if verse_tokens is None:
                     chapter_1 = 1
-                    chapter_2 = len(book_2)
+                    chapter_2 = book_2.chapter_count
                 else:
                     raise Exception("If `current_chapter` is `None`, then `verse_tokens` must also be `None`")
             else:

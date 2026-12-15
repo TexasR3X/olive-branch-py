@@ -13,7 +13,7 @@ class Verse:
     def __init__(self, book: Book, chapter: int, verse_num: int):
         if (
             chapter < 1 or
-            len(book) < chapter or
+            book.chapter_count < chapter or
             verse_num < 1 or
             book.chapter_lens[chapter] < verse_num
         ):
@@ -35,7 +35,7 @@ class Verse:
         if self.verse_num < self.book.chapter_lens[self.chapter]:
             return Verse(self.book, self.chapter, self.verse_num + 1)
 
-        if self.chapter < len(self.book):
+        if self.chapter < self.book.chapter_count:
             return Verse(self.book, self.chapter + 1, 1)
 
         return Verse(self.book.next_book, 1, 1)
