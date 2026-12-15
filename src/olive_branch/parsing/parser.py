@@ -35,7 +35,7 @@ class Parser:
         elif self._it.try_get_chapter_range():
             self._parse_chapter_range()
         else:
-            self._add_verse_range_instance(book_tokens=(book_token, book_token))
+            self._add_verse_range_instance()
 
             self._parse_book_or_book_range()
 
