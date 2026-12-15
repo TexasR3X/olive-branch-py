@@ -24,7 +24,7 @@ class TestCase:
     def verse_collection(self):
         return VerseCollection(self.verse_list)
 
-LEXER_PARSER_CASES = [
+TEST_CASES = (
     TestCase(
         string="Alma 3:4",
         list_of_tokens=[
@@ -88,4 +88,4 @@ LEXER_PARSER_CASES = [
             VerseRange(Verse(MOSIAH, 3, 1), Verse(MOSIAH, 14, 12))
         ]
     )
-]
+)
