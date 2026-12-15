@@ -1,6 +1,7 @@
 import pytest
 from olive_branch.books import ALMA, ENOS, HELAMAN, MORONI, OMNI, THIRD_NEPHI
-from olive_branch.parsing.lexer import parse
+from olive_branch.parsing.lexer import Lexer
+from olive_branch.parsing.parser import Parser
 from olive_branch.parsing.tokens import BookToken, ChapterToken, RangeToken, TokenList, VerseToken
 from olive_branch.verses import Verse, VerseCollection, VerseRange
 
@@ -57,5 +58,9 @@ lexer_parser_cases = [
 ]
 
 @pytest.mark.parametrize("input, expected, _", lexer_parser_cases)
-def test_parser(input, expected, _):
-    assert parse(input) == expected
+def test_lexer(input: str, expected: TokenList, _: None):
+    assert Lexer.lex(input) == expected
+
+@pytest.mark.parametrize("input, _, expected", lexer_parser_cases)
+def test_parser(input: str, _: None, expected: VerseCollection):
+    assert Parser.parse(input) == expected
