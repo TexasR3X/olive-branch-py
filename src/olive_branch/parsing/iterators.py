@@ -162,9 +162,12 @@ class TokenIterator(OliveBranchIterator[TokenList, Token]):
         def factory(try_get_fn: Callable) -> Callable[[TokenIterator], RangeToken | None]:
             @functools.wraps(try_get_fn)
             def wrapper(self: TokenIterator):
+                if self.is_done:
+                    return None
+
                 current_token = peak(self)
 
-                if self.is_done or current_token is None or not (
+                if current_token is None or not (
                     isinstance(current_token, RangeToken) and current_token.range_type is range_type
                 ):
                     return None
