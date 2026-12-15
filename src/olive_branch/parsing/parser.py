@@ -221,13 +221,19 @@ class Parser:
         self._verses.append(verse)
 
     @staticmethod
+    def _parse_tokens(tokens: TokenList):
+        parser = Parser(tokens)
+        
+        parser._parse_book_or_book_range()
+
+        return parser._verses
+
+    @staticmethod
     def parse(ref: str):
         tokens = Lexer.lex(ref)
 
-        parser = Parser(tokens)
+        verses = Parser._parse_tokens(tokens)
 
-        parser._parse_book_or_book_range()
-
-        verse_collection = VerseCollection(parser._verses)
+        verse_collection = VerseCollection(verses)
 
         return verse_collection
