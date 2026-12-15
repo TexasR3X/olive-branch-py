@@ -1,5 +1,5 @@
-from collections.abc import Sequence
 import functools
+from collections.abc import Sequence
 from typing import Callable
 from olive_branch.parsing.regexes import REGEX_ALPHA_WHITESPACE_OR_DOT, REGEX_NUM, REGEX_WHITESPACE
 from olive_branch.parsing.tokens import BookToken, ChapterToken, RangeToken, Token, TokenList, VerseToken
@@ -142,56 +142,60 @@ class StringIterator(OliveBranchIterator[str, str]):
 
 class TokenIterator(OliveBranchIterator[TokenList, Token]):
     @staticmethod
-    def create_try_get_token_method[R: Token | None](
-        try_get_fn: Callable[[TokenIterator], R]
-    ) -> Callable[[TokenIterator], R]:
-        @functools.wraps(try_get_fn)
-        def wrapper(self: TokenIterator):
-            if peak(self) is None or not isinstance(peak(self), type(R)):
-                return None
+    def create_try_get_token_method[T: Token](return_type: type[T]):
+        def factory(try_get_fn: Callable) -> Callable[[TokenIterator], T | None]:
+            @functools.wraps(try_get_fn)
+            def wrapper(self: TokenIterator):
+                if self.is_done or peak(self) is None or not isinstance(peak(self), return_type):
+                    return None
 
-            return next(self)
+                return next(self)
 
-        return wrapper # type: ignore
+            return wrapper # type: ignore
+
+        return factory
 
     @staticmethod
-    def create_try_get_range_token_method(
-        try_get_fn: Callable[[TokenIterator], RangeToken | None]
-    ) -> Callable[[TokenIterator], RangeToken | None]:
-        @functools.wraps(try_get_fn)
-        def wrapper(self: TokenIterator):
-            current_token = peak(self)
+    def create_try_get_range_token_method[T: BookToken | ChapterToken | VerseToken](
+        range_type: type[T]
+    ):
+        def factory(try_get_fn: Callable) -> Callable[[TokenIterator], RangeToken | None]:
+            @functools.wraps(try_get_fn)
+            def wrapper(self: TokenIterator):
+                current_token = peak(self)
 
-            if current_token is None or not (
-                isinstance(current_token, RangeToken) and current_token.range_type
-            ):
-                return None
+                if self.is_done or current_token is None or not (
+                    isinstance(current_token, RangeToken) and current_token.range_type is range_type
+                ):
+                    return None
 
-            return next(self)
+                return next(self)
 
-        return wrapper # type: ignore
+            return wrapper # type: ignore
 
-    @create_try_get_token_method
+        return factory
+
+    @create_try_get_token_method(BookToken)
     def try_get_book(self) -> BookToken | None:
         ...
 
-    @create_try_get_token_method
+    @create_try_get_token_method(ChapterToken)
     def try_get_chapter(self) -> ChapterToken | None:
         ...
 
-    @create_try_get_token_method
+    @create_try_get_token_method(VerseToken)
     def try_get_verse(self) -> VerseToken | None:
         ...
 
-    @create_try_get_range_token_method
+    @create_try_get_range_token_method(BookToken)
     def try_get_book_range(self) -> RangeToken | None:
         ...
 
-    @create_try_get_range_token_method
+    @create_try_get_range_token_method(ChapterToken)
     def try_get_chapter_range(self) -> RangeToken | None:
         ...
 
-    @create_try_get_range_token_method
+    @create_try_get_range_token_method(VerseToken)
     def try_get_verse_range(self) -> RangeToken | None:
         ...
 
