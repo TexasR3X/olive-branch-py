@@ -1,11 +1,11 @@
 import pytest
-from olive_branch.books import ALMA, ENOS, HELAMAN, MORONI, OMNI, THIRD_NEPHI
+from olive_branch.books import ALMA, ENOS, HELAMAN, MORONI, MOSIAH, OMNI, THIRD_NEPHI
 from olive_branch.parsing.lexer import Lexer
 from olive_branch.parsing.parser import Parser
 from olive_branch.parsing.tokens import BookToken, ChapterToken, RangeToken, TokenList, VerseToken
 from olive_branch.verses import Verse, VerseCollection, VerseRange
 
-lexer_parser_cases = [
+lexer_parser_cases = (
     (
         "Alma 3:4",
         TokenList.create_from_list([
@@ -54,13 +54,27 @@ lexer_parser_cases = [
             VerseRange(Verse(ENOS, 1, 5), Verse(HELAMAN, 6, 24)),
             VerseRange(Verse(MORONI, 1, 1), Verse(MORONI, 10, 34))
         ], assume_verses_are_sorted=True)
+    ),
+    (
+        "Mosiah 3:1-14:12",
+        TokenList.create_from_list([
+            BookToken("Mosiah"),
+            RangeToken(ChapterToken),
+            ChapterToken(3),
+            VerseToken(1),
+            ChapterToken(14),
+            VerseToken(12)
+        ]),
+        VerseCollection([
+            VerseRange(Verse(MOSIAH, 3, 1), Verse(MOSIAH, 14, 12))
+        ], assume_verses_are_sorted=True)
     )
-]
+)
 
 @pytest.mark.parametrize("input, expected, _", lexer_parser_cases)
-def test_lexer(input: str, expected: TokenList, _: None):
+def test_lexer(input: str, expected: TokenList, _):
     assert Lexer.lex(input) == expected
 
 @pytest.mark.parametrize("input, _, expected", lexer_parser_cases)
-def test_parser(input: str, _: None, expected: VerseCollection):
+def test_parser(input: str, _, expected: VerseCollection):
     assert Parser.parse(input) == expected
