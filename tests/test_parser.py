@@ -11,3 +11,9 @@ def test_lexer(case):
 @pytest.mark.parametrize("case", LEXER_PARSER_CASES)
 def test_parser(case):
     assert Parser._parse_tokens(case.token_list) == case.verse_list
+
+@pytest.mark.parametrize("case", LEXER_PARSER_CASES)
+def test_verse_collection_constructor(case):
+    assert VerseCollection(case.verse_list) == case.verse_collection
+
+    assert VerseCollection(case.verse_list, assume_verses_are_sorted=True)._verses == case.verse_list
