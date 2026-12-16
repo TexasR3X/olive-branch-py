@@ -59,8 +59,8 @@ class RangeToken(Token):
         return f"RangeToken({self.range_type.__name__})"
 
 class TokenList(Sequence[Token]):
-    def __init__(self):
-        self._tokens: list[Token] = []
+    def __init__(self, tokens: list[Token] = []):
+        self._tokens = tokens
 
     def __eq__(self, other: object):
         return isinstance(other, TokenList) and self._tokens == other._tokens
@@ -104,11 +104,3 @@ class TokenList(Sequence[Token]):
                 raise Exception("Failed to insert range")
 
         self._tokens.insert(i, RangeToken(type_to_uproot))
-
-    @staticmethod
-    def create_from_list(tokens: list[Token]):
-        token_list = TokenList()
-
-        token_list._tokens = tokens
-
-        return token_list
