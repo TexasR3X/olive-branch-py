@@ -162,7 +162,13 @@ class VerseCollection:
         _verses (list[Verse | VerseRange]): The verses in the collection.
     """
 
-    def __init__(self, verses: list[Verse | VerseRange] | None = None, *, assume_verses_are_sorted = False, copy_verses = False):
+    def __init__(
+        self,
+        verses: list[Verse | VerseRange],
+        *,
+        assume_verses_are_sorted = False,
+        copy_verses = False
+    ):
         if verses is None:
             self._verses = []
         else:
