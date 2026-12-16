@@ -18,6 +18,14 @@ class TestCase:
         self.verse_list = verse_list
         self.sorted_verse_list = sorted_verse_list or verse_list
 
+    def print(self):
+        print("===== TestCase =====")
+        print(f"string = {self.string}")
+        print(f"token_list = {self.token_list}")
+        print(f"verse_list = {self.verse_list}")
+        print(f"sorted_verse_list = {self.sorted_verse_list}")
+        print("===== Printed ======")
+
 TEST_CASES = (
     TestCase(
         string="Alma 3:4",
@@ -85,7 +93,11 @@ TEST_CASES = (
     TestCase(
         string="Mormon 2-8; W of M",
         token_list=TokenList([
-            BookToken("Mormon")
+            BookToken("Mormon"),
+            RangeToken(ChapterToken),
+            ChapterToken(2),
+            ChapterToken(8),
+            BookToken("Words of Mormon")
         ]),
         verse_list=[
             VerseRange(Verse(MORMON, 2, 1), Verse(MORMON, 8, 41)),
