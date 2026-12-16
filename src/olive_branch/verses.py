@@ -173,9 +173,6 @@ class VerseCollection:
                 verses if assume_verses_are_sorted else VerseCollection._organize_verses(verses)
             )
 
-    def copy(self):
-        return VerseCollection(self._verses, assume_verses_are_sorted=True, copy_verses=True)
-
     def __eq__(self, other: object):
         return isinstance(other, VerseCollection) and self._verses == other._verses
 
