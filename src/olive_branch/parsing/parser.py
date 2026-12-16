@@ -232,8 +232,4 @@ class Parser:
     def parse(ref: str):
         tokens = Lexer.lex(ref)
 
-        verses = Parser._parse_tokens(tokens)
-
-        verse_collection = VerseCollection(verses)
-
-        return verse_collection
+        return Parser._parse_tokens(tokens)
