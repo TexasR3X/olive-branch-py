@@ -1,31 +1,18 @@
-from enum import Enum
-from olive_branch.parsing.regexes import REGEX_NUM
+from olive_branch.parsing.parser import Parser
+from olive_branch.verses import VerseCollection
 
-class ScriptureReference:
+class ScriptureReference(VerseCollection):
     """
-    Container for storing and working with scripture passages.
-
-    Attributes:
-        _verse_set (List[Verse | VerseRange]): The verses located in the passage.
+    Container for storing and working with a scripture reference.
     """
 
-    # class _ExpectedSyntax(Enum):
-    #     NAME = 0
-    #     NUM = 1
-    #     SPECIAL_CHAR = 2
+    def __init__(self, ref: str):
+        verses = Parser.parse(ref)
 
-    # def __init__(self, passage: str):
-    #     ScriptureReference._parse(passage)
+        super().__init__(verses)
 
-    # @staticmethod
-    # def _parse(passage: str):
-    #     it = StrIterator(passage)
-    #     expected_syntax = ScriptureReference._ExpectedSyntax.NAME
+    def __str__(self):
+        return str(self._verses)
 
-    #     while it.not_done:
-    #         it.skip_whitespace()
-
-    #         cur_char = it.next()
-
-    #         if expected_syntax == ScriptureReference._ExpectedSyntax.NAME:
-    #             book = it.get_next_name()
+    def __repr__(self):
+        return f"VerseCollection({self._verses})"
