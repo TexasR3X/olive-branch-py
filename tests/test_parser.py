@@ -14,6 +14,4 @@ def test_parser(case: TestCase):
 
 @pytest.mark.parametrize("case", TEST_CASES)
 def test_verse_collection_constructor(case: TestCase):
-    assert VerseCollection(case.verse_list) == case.verse_collection
-
-    assert VerseCollection(case.verse_list, assume_verses_are_sorted=True)._verses == case.verse_list
+    assert VerseCollection(case.verse_list)._verses == case.sorted_verse_list
