@@ -59,8 +59,8 @@ class RangeToken(Token):
         return f"RangeToken({self.range_type.__name__})"
 
 class TokenList(Sequence[Token]):
-    def __init__(self, tokens: list[Token] = []):
-        self._tokens = tokens
+    def __init__(self, tokens: list[Token] | None = None):
+        self._tokens = [] if tokens is None else tokens.copy()
 
     def __eq__(self, other: object):
         return isinstance(other, TokenList) and self._tokens == other._tokens
