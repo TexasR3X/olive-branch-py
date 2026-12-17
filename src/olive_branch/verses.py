@@ -23,26 +23,6 @@ class Verse:
         self.chapter = chapter
         self.verse_num = verse_num
 
-    @property
-    def next_verse(self):
-        """
-        Getter that gets the next verse.
-
-        Raises:
-            IndexError: When called by the last verse in the last book.
-        """
-
-        if self.verse_num < self.book.chapter_lens[self.chapter]:
-            return Verse(self.book, self.chapter, self.verse_num + 1)
-
-        if self.chapter < self.book.chapter_count:
-            return Verse(self.book, self.chapter + 1, 1)
-
-        return Verse(self.book.next_book, 1, 1)
-
-    def copy(self):
-        return Verse(self.book, self.chapter, self.verse_num)
-
     def __eq__(self, other: object):
         return isinstance(other, Verse) and (
             self.book == other.book and
@@ -85,6 +65,26 @@ class Verse:
 
     def __repr__(self):
         return f"Verse({self.book} {self.chapter}:{self.verse_num})"
+
+    def copy(self):
+        return Verse(self.book, self.chapter, self.verse_num)
+
+    @property
+    def next_verse(self):
+        """
+        Getter that gets the next verse.
+
+        Raises:
+            IndexError: When called by the last verse in the last book.
+        """
+
+        if self.verse_num < self.book.chapter_lens[self.chapter]:
+            return Verse(self.book, self.chapter, self.verse_num + 1)
+
+        if self.chapter < self.book.chapter_count:
+            return Verse(self.book, self.chapter + 1, 1)
+
+        return Verse(self.book.next_book, 1, 1)
 
 class VerseRange:
     """
@@ -153,114 +153,3 @@ class VerseRange:
 
     def __repr__(self):
         return f"VerseRange({self})"
-
-class VerseCollection:
-    """
-    Collection of verses. This can be a combination of independent `Verse`s, `VerseRange`s, or both.
-
-    Attributes:
-        _verses (list[Verse | VerseRange]): The verses in the collection.
-    """
-
-    def __init__(
-        self,
-        verses: list[Verse | VerseRange],
-        *,
-        assume_verses_are_sorted = False,
-        copy_verses = False
-    ):
-        if verses is None:
-            self._verses = []
-        else:
-            if copy_verses:
-                verses = [verse_or_range.copy() for verse_or_range in verses]
-
-            self._verses = (
-                verses if assume_verses_are_sorted else VerseCollection._organize_verses(verses)
-            )
-
-    def __eq__(self, other: object):
-        return isinstance(other, VerseCollection) and self._verses == other._verses
-
-    # TODO: Update this function to display the verses properly
-    def __str__(self):
-        return str(self._verses)
-
-    def __repr__(self):
-        return f"VerseCollection({self})"
-
-    @staticmethod
-    def _organize_verses(unorganized_verses: list[Verse | VerseRange]) -> list[Verse | VerseRange]:
-        """
-        Private, static method to organize `self.verse_list`.
-
-        Args:
-            unorganized_verses (list[Verse | VerseRange]): The unorganized list of verses that were plugged into `VerseCollection`'s constructor.
-        """
-
-        if len(unorganized_verses) == 0:
-            return unorganized_verses
-
-        unorganized_verses.sort(key=lambda verse_or_range: (
-            verse_or_range.first if isinstance(verse_or_range, VerseRange) else verse_or_range
-        ))
-
-        organized_verses = [unorganized_verses[0]]
-
-        for unorganized_verse_or_range in unorganized_verses:
-            organized_verse_or_range = organized_verses[-1]
-
-            if isinstance(organized_verse_or_range, Verse):
-                organized_verse = organized_verse_or_range
-
-                # Handle `Verse` and `Verse`
-                if isinstance(unorganized_verse_or_range, Verse):
-                    unorganized_verse = unorganized_verse_or_range
-
-                    if organized_verse == unorganized_verse:
-                        pass
-                    elif organized_verse.next_verse == organized_verse:
-                        organized_verses[-1] = VerseRange(organized_verse, organized_verse)
-                    else:
-                        organized_verses.append(unorganized_verse)
-                # Handle `Verse` and `VerseRange`
-                else:
-                    unorganized_range = unorganized_verse_or_range
-
-                    if organized_verse in unorganized_range:
-                        organized_verses[-1] = unorganized_range
-                    elif organized_verse.next_verse in unorganized_range:
-                        unorganized_range.first = organized_verse
-
-                        organized_verses[-1] = unorganized_range
-                    else:
-                        organized_verses.append(unorganized_range)
-            else:
-                organized_range = organized_verse_or_range
-
-                # Handle `VerseRange` and `Verse`
-                if isinstance(unorganized_verse_or_range, Verse):
-                    unorganized_verse = unorganized_verse_or_range
-
-                    if unorganized_verse in organized_range:
-                        pass
-                    elif organized_range.last.next_verse == unorganized_verse:
-                        organized_range.last = unorganized_verse
-                    else:
-                        organized_verses.append(unorganized_verse)
-                # Handle `VerseRange` and `VerseRange`
-                else:
-                    unorganized_range = unorganized_verse_or_range
-            
-                    if organized_range.last.next_verse == unorganized_range.first:
-                        organized_range.last = unorganized_range.last
-                    elif organized_range in unorganized_range:
-                        organized_verses[-1] = unorganized_range
-                    elif unorganized_range in organized_range:
-                        organized_verses[-1] = organized_range
-                    elif organized_range.overlaps(unorganized_range):
-                        organized_verses[-1] = organized_range | unorganized_range
-                    else:
-                        organized_verses.append(unorganized_range)
-
-        return organized_verses

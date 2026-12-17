@@ -1,7 +1,7 @@
 import pytest
 from olive_branch.parsing.lexer import Lexer
 from olive_branch.parsing.parser import Parser
-from olive_branch.verses import VerseCollection
+from olive_branch import ScriptureReference
 from tests.cases import TEST_CASES, TestCase
 
 @pytest.mark.parametrize("case", TEST_CASES)
@@ -23,10 +23,10 @@ def test_parser(case: TestCase):
     assert actual == case.verse_list
 
 @pytest.mark.parametrize("case", TEST_CASES)
-def test_verse_collection_constructor(case: TestCase):
+def test_create_from_verses(case: TestCase):
     case.print()
 
-    actual = VerseCollection(case.verse_list)._verses
+    actual = ScriptureReference.create_from_verses(case.verse_list)._verses
     print(f"actual = {actual}")
     
     assert actual == case.sorted_verse_list

@@ -1,7 +1,7 @@
 from olive_branch.parsing.parser import Parser
-from olive_branch.verses import Verse, VerseCollection, VerseRange
+from olive_branch.verses import Verse, VerseRange
 
-class ScriptureReference(VerseCollection):
+class ScriptureReference:
     """
     Container for storing and working with a scripture reference.
     """
@@ -9,9 +9,12 @@ class ScriptureReference(VerseCollection):
     def __init__(self, *refs: str):
         merged_ref = ";".join(refs)
 
-        verses = Parser.parse(merged_ref)
+        self._verses = Parser.parse(merged_ref)
 
-        super().__init__(verses)
+        self._organize_verses()
+
+    def __eq__(self, other: object):
+        return isinstance(other, ScriptureReference) and self._verses == other._verses
 
     def __str__(self):
         return self.get_as_str()
@@ -37,18 +40,98 @@ class ScriptureReference(VerseCollection):
         if len(self._verses) == 1 and isinstance(verse_range := self._verses[0], VerseRange):
             return verse_range
 
-        raise Exception("Isn't a continuous range of verses")
+        raise Exception(f"`{ScriptureReference.__name__}` isn't a continuous range of verses")
 
     def join(self, other: ScriptureReference | str):
         if isinstance(other, str):
             other = ScriptureReference(other)
 
-        return ScriptureReference._create_with_verse_collection_init([*self._verses, *other._verses])
+        return ScriptureReference.create_from_verses([*self._verses, *other._verses])
+
+    def _organize_verses(self):
+        if len(self._verses) == 0:
+            return
+
+        self._verses.sort(key=lambda verse_or_range: (
+            verse_or_range.first if isinstance(verse_or_range, VerseRange) else verse_or_range
+        ))
+
+        organized_verses = [self._verses[0]]
+
+        for unorganized_verse_or_range in self._verses:
+            organized_verse_or_range = organized_verses[-1]
+
+            if isinstance(organized_verse_or_range, Verse):
+                organized_verse = organized_verse_or_range
+
+                # Handle `Verse` and `Verse`
+                if isinstance(unorganized_verse_or_range, Verse):
+                    unorganized_verse = unorganized_verse_or_range
+
+                    if organized_verse == unorganized_verse:
+                        pass
+                    elif organized_verse.next_verse == organized_verse:
+                        organized_verses[-1] = VerseRange(organized_verse, organized_verse)
+                    else:
+                        organized_verses.append(unorganized_verse)
+                # Handle `Verse` and `VerseRange`
+                else:
+                    unorganized_range = unorganized_verse_or_range
+
+                    if organized_verse in unorganized_range:
+                        organized_verses[-1] = unorganized_range
+                    elif organized_verse.next_verse in unorganized_range:
+                        unorganized_range.first = organized_verse
+
+                        organized_verses[-1] = unorganized_range
+                    else:
+                        organized_verses.append(unorganized_range)
+            else:
+                organized_range = organized_verse_or_range
+
+                # Handle `VerseRange` and `Verse`
+                if isinstance(unorganized_verse_or_range, Verse):
+                    unorganized_verse = unorganized_verse_or_range
+
+                    if unorganized_verse in organized_range:
+                        pass
+                    elif organized_range.last.next_verse == unorganized_verse:
+                        organized_range.last = unorganized_verse
+                    else:
+                        organized_verses.append(unorganized_verse)
+                # Handle `VerseRange` and `VerseRange`
+                else:
+                    unorganized_range = unorganized_verse_or_range
+            
+                    if organized_range.last.next_verse == unorganized_range.first:
+                        organized_range.last = unorganized_range.last
+                    elif organized_range in unorganized_range:
+                        organized_verses[-1] = unorganized_range
+                    elif unorganized_range in organized_range:
+                        organized_verses[-1] = organized_range
+                    elif organized_range.overlaps(unorganized_range):
+                        organized_verses[-1] = organized_range | unorganized_range
+                    else:
+                        organized_verses.append(unorganized_range)
+
+        self._verses = organized_verses
 
     @classmethod
-    def _create_with_verse_collection_init(cls, *args, **kwargs):
+    def create_from_verses(
+        cls,
+        verses: list[Verse | VerseRange],
+        *,
+        assume_verses_are_sorted = False,
+        copy_verses = False
+    ):
         instance = cls.__new__(cls)
+        
+        if copy_verses:
+            instance._verses = [verse_or_range.copy() for verse_or_range in verses]
+        else:
+            instance._verses = verses
 
-        VerseCollection.__init__(instance, *args, **kwargs)
+        if not assume_verses_are_sorted:
+            instance._organize_verses()
 
         return instance
