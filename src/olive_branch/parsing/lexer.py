@@ -13,7 +13,7 @@ class Lexer:
         self._tokens.add_book(name)
 
         if self._it.try_get_end():
-            pass
+            ...
         elif self._it.try_get_char(";"):
             self._lex_book()
         elif self._it.try_get_dash():
@@ -34,7 +34,7 @@ class Lexer:
         self._tokens.add_chapter(num)
 
         if self._it.try_get_end():
-            pass
+            ...
         elif self._it.try_get_char(";"):
             self._lex_book_or_chapter()
         elif self._it.try_get_dash():
@@ -51,7 +51,7 @@ class Lexer:
         self._tokens.add_verse(num)
 
         if self._it.try_get_end():
-            pass
+            ...
         elif self._it.try_get_char(","):
             self._lex_verse()
         elif self._it.try_get_dash():
@@ -60,6 +60,12 @@ class Lexer:
             self._it.expect_get_char(";", err="Expected a dash, comma, simicolon, or string terminator")
 
             self._lex_book_or_chapter()
+
+    def _lex_book_or_end(self):
+        if name := self._it.try_get_name():
+            self._lex_book(name)
+        else:
+            self._it.expect_get_end(err="Expected a book name or string terminator")
 
     def _lex_book_or_chapter(self):
         if name := self._it.try_get_name():
@@ -136,7 +142,7 @@ class Lexer:
                 self._tokens.uproot_tokens_with_range(VerseToken)
 
                 if self._it.try_get_end():
-                    pass
+                    ...
                 elif self._it.try_get_char(","):
                     self._lex_verse()
                 else:
@@ -148,6 +154,6 @@ class Lexer:
     def lex(ref: str):
         lexer = Lexer(ref)
 
-        lexer._lex_book()
+        lexer._lex_book_or_end()
 
         return lexer._tokens
