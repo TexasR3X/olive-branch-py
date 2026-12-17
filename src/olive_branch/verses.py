@@ -102,30 +102,30 @@ class VerseRange:
         self.first = first
         self.last = last
 
-    def copy(self):
-        return VerseRange(self.first, self.last)
-
     def __eq__(self, other: object):
         return isinstance(other, VerseRange) and (
             self.first == other.first and self.last == other.last
         )
 
-    def __contains__(self, verse_or_range: object):
-        if isinstance(verse_or_range, Verse):
-            return self.first <= verse_or_range <= self.last
+    def __iter__(self):
+        current_verse = self.first
 
-        if isinstance(verse_or_range, VerseRange):
-            return self.first <= verse_or_range.first and verse_or_range.last <= self.last
+        while True:
+            yield current_verse
+
+            if current_verse == self.last:
+                break
+
+            current_verse = current_verse.next_verse
+
+    def __contains__(self, other: object):
+        if isinstance(other, Verse):
+            return self.first <= other <= self.last
+
+        if isinstance(other, VerseRange):
+            return self.first <= other.first and other.last <= self.last
 
         return False
-
-    def overlaps(self, other: VerseRange):
-        return (
-            (other.first <= self.last and self.first <= other.last) or
-            (self.first <= other.last and other.first <= self.last) or
-            other in self or
-            self in other
-        )
 
     def __and__(self, other: VerseRange):
         if not self.overlaps(other):
@@ -153,3 +153,14 @@ class VerseRange:
 
     def __repr__(self):
         return f"VerseRange({self})"
+
+    def copy(self):
+        return VerseRange(self.first, self.last)
+
+    def overlaps(self, other: VerseRange):
+        return (
+            (other.first <= self.last and self.first <= other.last) or
+            (self.first <= other.last and other.first <= self.last) or
+            other in self or
+            self in other
+        )

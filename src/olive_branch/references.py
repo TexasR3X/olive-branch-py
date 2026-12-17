@@ -116,6 +116,14 @@ class ScriptureReference:
 
         self._verses = organized_verses
 
+    @property
+    def verse_iter(self):
+        for verse_or_range in self._verses:
+            if isinstance(verse_or_range, Verse):
+                yield verse_or_range
+            else:
+                yield from verse_or_range
+
     @classmethod
     def create_from_verses(
         cls,
