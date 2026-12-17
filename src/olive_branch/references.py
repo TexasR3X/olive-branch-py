@@ -56,7 +56,7 @@ class ScriptureReference:
             verse_or_range.first if isinstance(verse_or_range, VerseRange) else verse_or_range
         ))
 
-        organized_verses = [self._verses[0]]
+        organized_verses = [self._verses.pop(0)]
 
         for unorganized_verse_or_range in self._verses:
             organized_verse_or_range = organized_verses[-1]
@@ -64,47 +64,45 @@ class ScriptureReference:
             if isinstance(organized_verse_or_range, Verse):
                 organized_verse = organized_verse_or_range
 
-                # Handle `Verse` and `Verse`
+                # Handle organized `Verse` and unorganized `Verse`
                 if isinstance(unorganized_verse_or_range, Verse):
                     unorganized_verse = unorganized_verse_or_range
 
                     if organized_verse == unorganized_verse:
-                        pass
-                    elif organized_verse.next_verse == organized_verse:
-                        organized_verses[-1] = VerseRange(organized_verse, organized_verse)
+                        ...
+                    elif organized_verse.next_verse == unorganized_verse:
+                        organized_verses[-1] = VerseRange(organized_verse, unorganized_verse)
                     else:
                         organized_verses.append(unorganized_verse)
-                # Handle `Verse` and `VerseRange`
+                # Handle organized `Verse` and unorganized `VerseRange`
                 else:
                     unorganized_range = unorganized_verse_or_range
 
                     if organized_verse in unorganized_range:
                         organized_verses[-1] = unorganized_range
                     elif organized_verse.next_verse in unorganized_range:
-                        unorganized_range.first = organized_verse
-
-                        organized_verses[-1] = unorganized_range
+                        organized_verses[-1] = VerseRange(organized_verse, unorganized_range.last)
                     else:
                         organized_verses.append(unorganized_range)
             else:
                 organized_range = organized_verse_or_range
 
-                # Handle `VerseRange` and `Verse`
+                # Handle organized `VerseRange` and unorganized `Verse`
                 if isinstance(unorganized_verse_or_range, Verse):
                     unorganized_verse = unorganized_verse_or_range
 
                     if unorganized_verse in organized_range:
-                        pass
+                        ...
                     elif organized_range.last.next_verse == unorganized_verse:
-                        organized_range.last = unorganized_verse
+                        organized_verses[-1] = VerseRange(organized_range.first, unorganized_verse)
                     else:
                         organized_verses.append(unorganized_verse)
-                # Handle `VerseRange` and `VerseRange`
+                # Handle organized `VerseRange` and unorganized `VerseRange`
                 else:
                     unorganized_range = unorganized_verse_or_range
             
                     if organized_range.last.next_verse == unorganized_range.first:
-                        organized_range.last = unorganized_range.last
+                        organized_verses[-1] = VerseRange(organized_range.first, unorganized_range.last)
                     elif organized_range in unorganized_range:
                         organized_verses[-1] = unorganized_range
                     elif unorganized_range in organized_range:
