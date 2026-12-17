@@ -2,7 +2,7 @@ from olive_branch.books import Book
 from olive_branch.parsing.iterators import TokenIterator
 from olive_branch.parsing.lexer import Lexer
 from olive_branch.parsing.tokens import BookToken, ChapterToken, TokenList, VerseToken
-from olive_branch.verses import Verse, VerseCollection, VerseRange
+from olive_branch.verses import Verse, VerseRange
 
 class Parser:
     def __init__(self, tokens: TokenList):
