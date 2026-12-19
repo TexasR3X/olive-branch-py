@@ -1,8 +1,10 @@
 import functools
 from collections.abc import Sequence
 from typing import Callable
+from olive_branch.books import Book
 from olive_branch.parsing.regexes import REGEX_ALPHA_WHITESPACE_OR_DOT, REGEX_NUM, REGEX_WHITESPACE
 from olive_branch.parsing.tokens import BookToken, ChapterToken, RangeToken, Token, TokenList, VerseToken
+from olive_branch.verses import Verse, VerseRange
 
 def peak[S: Sequence, E](it: OliveBranchIterator[S, E]) -> E:
     return it._sequence[it._index] 
@@ -225,3 +227,92 @@ class TokenIterator(OliveBranchIterator[TokenList, Token]):
     @OliveBranchIterator.create_expect_method_from(try_get_verse_range)
     def expect_get_verse_range(self, *, err: str) -> RangeToken:
         ...
+
+class VerseIterator(OliveBranchIterator[list[Verse | VerseRange], Verse | VerseRange]):
+    def get_all_verses_in_current_chapter(self):
+        if isinstance(verse_or_range := peak(self), Verse):
+            book = verse_or_range.book
+            chapter = verse_or_range.chapter
+        else:
+            book = verse_or_range.first.book
+            chapter = verse_or_range.first.chapter
+
+        return self._get_all_verses_in_book_or_chapter(book, chapter)
+
+    def get_all_verses_in_current_book(self):
+        if isinstance(verse_or_range := peak(self), Verse):
+            book = verse_or_range.book
+        else:
+            book = verse_or_range.first.book
+
+        return self._get_all_verses_in_book_or_chapter(book, None)
+
+    def _get_all_verses_in_book_or_chapter(self, book: Book, chapter: int | None = None):
+        no_remainder = True
+
+        while self.not_done and ((
+            isinstance(verse_or_range := peak(self), Verse) and
+            verse_or_range.book == book and (
+                chapter is None or
+                verse_or_range.chapter == chapter
+            )
+        ) or (
+            isinstance(verse_or_range, VerseRange) and
+            verse_or_range.first.book == book and (
+                verse_or_range.last.book == book or ((
+                    no_remainder := chapter is not None
+                ) or False)
+            ) and (
+                chapter is None or
+                verse_or_range.first.chapter == chapter and (
+                    no_remainder := verse_or_range.last.chapter == chapter
+                )
+            )
+        )):
+            yield next(self)
+
+        if not no_remainder:
+            yield self.split_current_range(split_by_book=chapter is None)
+
+    def split_current_range(self, *, split_by_book: bool):
+        if isinstance(verse_range := peak(self), Verse):
+            raise Exception("Cannot split a `Verse`")
+
+        first_book = verse_range.first.book
+        first_chapter = verse_range.first.chapter
+
+        for verse in verse_range:
+            print(f"TMP --- verse: {verse}")
+            if verse.is_not_last_verse and ((
+                split_by_book and (
+                    verse.next_verse.book > first_book
+                )
+            ) or (
+                not split_by_book and (
+                    verse.next_verse.book > first_book or
+                    verse.next_verse.chapter > first_chapter
+                )
+            )):
+                if verse == verse_range.first:
+                    first_verse_or_range = verse
+                else:
+                    first_verse_or_range = VerseRange(verse_range.first, verse)
+
+                self._sequence = [
+                    # Verses and ranges prior
+                    *self._sequence[:self._index],
+
+                    # Split range
+                    first_verse_or_range,
+                    VerseRange(verse.next_verse, verse_range.last),
+
+                    # Verses and ranges after
+                    *self._sequence[self._index + 1:]
+                ]
+
+                # Current index ends at the index of the second half of the range
+                return next(self)
+
+        raise Exception("Entire `VerseRange` was contained within the same " +
+            "book" if split_by_book else "chapter"
+        )
