@@ -78,6 +78,14 @@ class Book:
 
         return BOOK_OF_MORMON_BOOKS[self.order + 1] # type: ignore
 
+    @property
+    def is_last_book(self):
+        return self == MORONI
+
+    @property
+    def is_not_last_book(self):
+        return self != MORONI
+
     class Name(StrEnum):
         """
         Name of a book of scripture.
