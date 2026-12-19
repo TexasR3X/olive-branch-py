@@ -283,36 +283,38 @@ class VerseIterator(OliveBranchIterator[list[Verse | VerseRange], Verse | VerseR
 
         for verse in verse_range:
             print(f"TMP --- verse: {verse}")
-            if verse.is_not_last_verse and ((
-                split_by_book and (
-                    verse.next_verse.book > first_book
-                )
-            ) or (
-                not split_by_book and (
-                    verse.next_verse.book > first_book or
-                    verse.next_verse.chapter > first_chapter
-                )
-            )):
-                if verse == verse_range.first:
-                    first_verse_or_range = verse
+
+            if verse.is_not_last_verse:
+                if split_by_book:
+                    if verse.next_verse.book > first_book:
+                        break
                 else:
-                    first_verse_or_range = VerseRange(verse_range.first, verse)
+                    if (
+                        verse.next_verse.book > first_book or
+                        verse.next_verse.chapter > first_chapter
+                    ):
+                        break
+        else:
+            raise Exception("Entire `VerseRange` was contained within the same " +
+                "book" if split_by_book else "chapter"
+            )
 
-                self._sequence = [
-                    # Verses and ranges prior
-                    *self._sequence[:self._index],
+        if verse == verse_range.first:
+            first_verse_or_range = verse
+        else:
+            first_verse_or_range = VerseRange(verse_range.first, verse)
 
-                    # Split range
-                    first_verse_or_range,
-                    VerseRange(verse.next_verse, verse_range.last),
+        self._sequence = [
+            # Verses and ranges prior
+            *self._sequence[:self._index],
 
-                    # Verses and ranges after
-                    *self._sequence[self._index + 1:]
-                ]
+            # Split range
+            first_verse_or_range,
+            VerseRange(verse.next_verse, verse_range.last),
 
-                # Current index ends at the index of the second half of the range
-                return next(self)
+            # Verses and ranges after
+            *self._sequence[self._index + 1:]
+        ]
 
-        raise Exception("Entire `VerseRange` was contained within the same " +
-            "book" if split_by_book else "chapter"
-        )
+        # Current index ends at the index of the second half of the range
+        return next(self)
