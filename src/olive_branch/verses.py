@@ -1,4 +1,5 @@
 from olive_branch import Book
+from olive_branch.books import MORONI
 
 class Verse:
     """
@@ -85,6 +86,14 @@ class Verse:
             return Verse(self.book, self.chapter + 1, 1)
 
         return Verse(self.book.next_book, 1, 1)
+
+    @property
+    def is_last_verse(self):
+        return self == Verse(MORONI, 10, 34)
+
+    @property
+    def is_not_last_verse(self):
+        return self != Verse(MORONI, 10, 34)
 
 class VerseRange:
     """
