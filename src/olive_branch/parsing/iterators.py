@@ -239,7 +239,7 @@ class VerseIterator(OliveBranchIterator[list[Verse | VerseRange], Verse | VerseR
             if isinstance(verse_or_range, Verse):
                 verse = verse_or_range
 
-                if verse != first_verse.book or (
+                if verse.book != first_verse.book or (
                     not split_by_book and
                     verse.chapter != first_verse.chapter
                 ):
