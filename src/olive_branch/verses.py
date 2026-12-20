@@ -173,3 +173,9 @@ class VerseRange:
             other in self or
             self in other
         )
+
+def create_verse_or_range(first: Verse, last: Verse):
+    return first if first == last else VerseRange(first, last)
+
+def get_verse_or_first_verse(verse_or_range: Verse | VerseRange):
+    return verse_or_range if isinstance(verse_or_range, Verse) else verse_or_range.first
