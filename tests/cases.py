@@ -8,3 +8,11 @@ class TestCase:
             print(f"{key} = {repr(value)}")
 
         print("========== Printed")
+
+def compare_results[T](case: TestCase, *, expected: T, actual: T):
+    case.print()
+
+    print(f"expected = {expected}")
+    print(f"actual = {actual}")
+
+    assert expected == actual

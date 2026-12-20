@@ -6,7 +6,7 @@ from olive_branch.parsing.lexer import Lexer
 from olive_branch.parsing.parser import Parser
 from olive_branch.parsing.tokens import BookToken, ChapterToken, RangeToken, TokenList, VerseToken
 from olive_branch.verses import Verse, VerseRange
-from tests.cases import TestCase
+from tests.cases import TestCase, compare_results
 
 @dataclass(kw_only=True)
 class ParsingTestCase(TestCase):
@@ -102,14 +102,6 @@ PARSING_TEST_CASES = (
         ]
     )
 )
-
-def compare_results[T](case: ParsingTestCase, *, expected: T, actual: T):
-    case.print()
-
-    print(f"expected = {expected}")
-    print(f"actual = {actual}")
-
-    assert expected == actual
 
 @pytest.mark.parametrize("case", PARSING_TEST_CASES)
 def test_lexer(case: ParsingTestCase):
