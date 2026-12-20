@@ -50,24 +50,19 @@ class ScriptureReference:
         return ScriptureReference.create_from_verses([*self._verses, *other._verses])
 
     def split_by_book(self):
-        return self._split_by_book_or_chapter(split_by_book=True)
+        return self.split_by_book_or_chapter(split_by_book=True)
 
     def split_by_chapter(self):
-        return self._split_by_book_or_chapter(split_by_book=False)
+        return self.split_by_book_or_chapter(split_by_book=False)
 
     def split_by_verse(self):
         return (ScriptureReference.create_from_verses([verse]) for verse in self.verse_iter)
 
-    def _split_by_book_or_chapter(self, *, split_by_book: bool):
+    def split_by_book_or_chapter(self, *, split_by_book: bool):
         it = VerseIterator(self._verses)
 
-        if split_by_book:
-            get_verses_fn = it.get_all_verses_in_current_book
-        else:
-            get_verses_fn = it.get_all_verses_in_current_chapter
-        
         while it.not_done:
-            verses = list(get_verses_fn())
+            verses = list(it.get_all_verses_in_book_or_chapter(split_by_book=split_by_book))
 
             yield ScriptureReference.create_from_verses(verses)
 

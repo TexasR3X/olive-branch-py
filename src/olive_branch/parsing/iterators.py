@@ -1,10 +1,9 @@
 import functools
 from collections.abc import Sequence
 from typing import Callable
-from olive_branch.books import Book
 from olive_branch.parsing.regexes import REGEX_ALPHA_WHITESPACE_OR_DOT, REGEX_NUM, REGEX_WHITESPACE
 from olive_branch.parsing.tokens import BookToken, ChapterToken, RangeToken, Token, TokenList, VerseToken
-from olive_branch.verses import Verse, VerseRange
+from olive_branch.verses import Verse, VerseRange, create_verse_or_range, get_verse_or_first_verse
 
 def peak[S: Sequence, E](it: OliveBranchIterator[S, E]) -> E:
     return it._sequence[it._index] 
@@ -229,50 +228,46 @@ class TokenIterator(OliveBranchIterator[TokenList, Token]):
         ...
 
 class VerseIterator(OliveBranchIterator[list[Verse | VerseRange], Verse | VerseRange]):
-    def get_all_verses_in_current_chapter(self):
-        if isinstance(verse_or_range := peak(self), Verse):
-            book = verse_or_range.book
-            chapter = verse_or_range.chapter
-        else:
-            book = verse_or_range.first.book
-            chapter = verse_or_range.first.chapter
+    def get_all_verses_in_book_or_chapter(self, *, split_by_book: bool):
+        first_verse = get_verse_or_first_verse(peak(self))
 
-        return self._get_all_verses_in_book_or_chapter(book, chapter)
+        has_remainder = False
 
-    def get_all_verses_in_current_book(self):
-        if isinstance(verse_or_range := peak(self), Verse):
-            book = verse_or_range.book
-        else:
-            book = verse_or_range.first.book
+        while self.not_done:
+            verse_or_range = peak(self)
 
-        return self._get_all_verses_in_book_or_chapter(book, None)
+            if isinstance(verse_or_range, Verse):
+                verse = verse_or_range
 
-    def _get_all_verses_in_book_or_chapter(self, book: Book, chapter: int | None = None):
-        no_remainder = True
+                if verse != first_verse.book or (
+                    not split_by_book and
+                    verse.chapter != first_verse.chapter
+                ):
+                    break
+            else:
+                verse_range = verse_or_range
 
-        while self.not_done and ((
-            isinstance(verse_or_range := peak(self), Verse) and
-            verse_or_range.book == book and (
-                chapter is None or
-                verse_or_range.chapter == chapter
-            )
-        ) or (
-            isinstance(verse_or_range, VerseRange) and
-            verse_or_range.first.book == book and (
-                verse_or_range.last.book == book or ((
-                    no_remainder := chapter is not None
-                ) or False)
-            ) and (
-                chapter is None or
-                verse_or_range.first.chapter == chapter and (
-                    no_remainder := verse_or_range.last.chapter == chapter
-                )
-            )
-        )):
+                if verse_range.last.book != first_verse.book:
+                    has_remainder = verse_range.first.book == first_verse.book and (
+                        split_by_book or
+                        verse_range.first.chapter == first_verse.chapter
+                    )
+
+                    break
+                if verse_range.first.book != first_verse.book:
+                    break
+                elif not split_by_book:
+                    if verse_range.last.chapter != first_verse.chapter:
+                        has_remainder = verse_range.first.chapter == first_verse.chapter
+
+                        break
+                    elif verse_range.first.chapter != first_verse.chapter:
+                        break
+
             yield next(self)
 
-        if not no_remainder:
-            yield self.split_current_range(split_by_book=chapter is None)
+        if has_remainder:
+            yield self.split_current_range(split_by_book=split_by_book)
 
     def split_current_range(self, *, split_by_book: bool):
         if isinstance(verse_range := peak(self), Verse):
@@ -282,8 +277,6 @@ class VerseIterator(OliveBranchIterator[list[Verse | VerseRange], Verse | VerseR
         first_chapter = verse_range.first.chapter
 
         for verse in verse_range:
-            print(f"TMP --- verse: {verse}")
-
             if verse.is_not_last_verse:
                 if split_by_book:
                     if verse.next_verse.book > first_book:
@@ -295,22 +288,18 @@ class VerseIterator(OliveBranchIterator[list[Verse | VerseRange], Verse | VerseR
                     ):
                         break
         else:
-            raise Exception("Entire `VerseRange` was contained within the same " +
-                "book" if split_by_book else "chapter"
-            )
+            err = "Entire `VerseRange` was contained within the same "
+            err += "book" if split_by_book else "chapter"
 
-        if verse == verse_range.first:
-            first_verse_or_range = verse
-        else:
-            first_verse_or_range = VerseRange(verse_range.first, verse)
+            raise Exception(err)
 
         self._sequence = [
             # Verses and ranges prior
             *self._sequence[:self._index],
 
             # Split range
-            first_verse_or_range,
-            VerseRange(verse.next_verse, verse_range.last),
+            create_verse_or_range(verse_range.first, verse),
+            create_verse_or_range(verse.next_verse, verse_range.last),
 
             # Verses and ranges after
             *self._sequence[self._index + 1:]
