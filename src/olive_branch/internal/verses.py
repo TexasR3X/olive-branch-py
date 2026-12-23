@@ -209,3 +209,15 @@ def get_verse_or_first_verse(verse_or_range: Verse | VerseRange):
 
 def get_verse_or_last_verse(verse_or_range: Verse | VerseRange):
     return verse_or_range if isinstance(verse_or_range, Verse) else verse_or_range.last
+
+def get_verse_range_for_book(book: Book):
+    return VerseRange(
+        Verse(book, 1, 1),
+        Verse(book, book.chapter_count, book.chapter_lens[-1])
+    )
+
+def get_verse_range_for_chapter(book: Book, chapter: int):
+    return VerseRange(
+        Verse(book, chapter, 1),
+        Verse(book, chapter, book.chapter_lens[chapter])
+    )
