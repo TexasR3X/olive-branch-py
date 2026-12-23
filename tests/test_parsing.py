@@ -6,7 +6,7 @@ from olive_branch.parsing.lexer import Lexer
 from olive_branch.parsing.parser import Parser
 from olive_branch.parsing.tokens import BookToken, ChapterToken, RangeToken, TokenList, VerseToken
 from olive_branch.verses import Verse, VerseRange
-from tests.cases import TestCase, compare_results
+from tests.utils import TestCase, compare_results
 
 @dataclass(kw_only=True)
 class ParsingTestCase(TestCase):

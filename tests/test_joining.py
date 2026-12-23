@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 import pytest
 from olive_branch.references import ScriptureReference
-from tests.cases import TestCase
+from tests.utils import TestCase
 
 @dataclass(kw_only=True)
 class JoiningTestCase(TestCase):
