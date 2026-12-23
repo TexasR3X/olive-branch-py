@@ -70,6 +70,18 @@ class Verse:
     def copy(self):
         return Verse(self.book, self.chapter, self.verse_num)
 
+    def is_in_chapter(self, book: Book, chapter: int):
+        return self.book == book and self.chapter == chapter
+
+    def is_not_in_chapter(self, book: Book, chapter: int):
+        return self.book != book or self.chapter != chapter
+
+    def is_in_book(self, book: Book):
+        return self.book == book
+
+    def is_not_in_book(self, book: Book):
+        return self.book != book
+
     @property
     def next_verse(self):
         """
@@ -127,12 +139,12 @@ class VerseRange:
 
             current_verse = current_verse.next_verse
 
-    def __contains__(self, other: object):
-        if isinstance(other, Verse):
-            return self.first <= other <= self.last
+    def __contains__(self, item: object):
+        if isinstance(item, Verse):
+            return self.first <= item <= self.last
 
-        if isinstance(other, VerseRange):
-            return self.first <= other.first and other.last <= self.last
+        if isinstance(item, VerseRange):
+            return self.first <= item.first and item.last <= self.last
 
         return False
 
@@ -174,8 +186,27 @@ class VerseRange:
             self in other
         )
 
+    def is_in_chapter(self, book: Book, chapter: int):
+        return self.is_in_book(book) and (
+            self.first.chapter == chapter == self.last.chapter
+        )
+
+    def is_not_in_chapter(self, book: Book, chapter: int):
+        return self.is_not_in_book(book) or (
+            self.first.chapter != chapter != self.last.chapter
+        )
+
+    def is_in_book(self, book: Book):
+        return self.first.book == book == self.last.book
+
+    def is_not_in_book(self, book: Book):
+        return self.first.book != book != self.last.book
+
 def create_verse_or_range(first: Verse, last: Verse):
     return first if first == last else VerseRange(first, last)
 
 def get_verse_or_first_verse(verse_or_range: Verse | VerseRange):
     return verse_or_range if isinstance(verse_or_range, Verse) else verse_or_range.first
+
+def get_verse_or_last_verse(verse_or_range: Verse | VerseRange):
+    return verse_or_range if isinstance(verse_or_range, Verse) else verse_or_range.last
