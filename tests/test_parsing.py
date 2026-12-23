@@ -1,11 +1,11 @@
 import pytest
 from dataclasses import dataclass
-from olive_branch.books import ALMA, ENOS, HELAMAN, MORMON, MORONI, MOSIAH, OMNI, THIRD_NEPHI, WORDS_OF_MORMON
+from olive_branch.internal.books import ALMA, ENOS, HELAMAN, MORMON, MORONI, MOSIAH, OMNI, THIRD_NEPHI, WORDS_OF_MORMON
 from olive_branch.references import ScriptureReference
-from olive_branch.parsing.lexer import Lexer
-from olive_branch.parsing.parser import Parser
-from olive_branch.parsing.tokens import BookToken, ChapterToken, RangeToken, TokenList, VerseToken
-from olive_branch.verses import Verse, VerseRange
+from olive_branch.internal.parsing.lexer import Lexer
+from olive_branch.internal.parsing.parser import Parser
+from olive_branch.internal.parsing.tokens import BookToken, ChapterToken, RangeToken, TokenList, VerseToken
+from olive_branch.internal.verses import Verse, VerseRange
 from tests.utils import TestCase, compare_results
 
 @dataclass(kw_only=True)

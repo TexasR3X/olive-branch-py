@@ -1,8 +1,8 @@
-from olive_branch.books import Book
-from olive_branch.parsing.iterators import TokenIterator
-from olive_branch.parsing.lexer import Lexer
-from olive_branch.parsing.tokens import BookToken, ChapterToken, TokenList, VerseToken
-from olive_branch.verses import Verse, VerseRange
+from olive_branch.internal.books import Book
+from olive_branch.internal.parsing.iterators import TokenIterator
+from olive_branch.internal.parsing.lexer import Lexer
+from olive_branch.internal.parsing.tokens import BookToken, ChapterToken, TokenList, VerseToken
+from olive_branch.internal.verses import Verse, VerseRange
 
 class Parser:
     def __init__(self, tokens: TokenList):

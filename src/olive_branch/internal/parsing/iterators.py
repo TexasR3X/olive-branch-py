@@ -1,9 +1,9 @@
 import functools
 from collections.abc import Sequence
 from typing import Callable
-from olive_branch.parsing.regexes import REGEX_ALPHA_WHITESPACE_OR_DOT, REGEX_NUM, REGEX_WHITESPACE
-from olive_branch.parsing.tokens import BookToken, ChapterToken, RangeToken, Token, TokenList, VerseToken
-from olive_branch.verses import Verse, VerseRange, create_verse_or_range, get_verse_or_first_verse
+from olive_branch.internal.parsing.regexes import REGEX_ALPHA_WHITESPACE_OR_DOT, REGEX_NUM, REGEX_WHITESPACE
+from olive_branch.internal.parsing.tokens import BookToken, ChapterToken, RangeToken, Token, TokenList, VerseToken
+from olive_branch.internal.verses import Verse, VerseRange, create_verse_or_range, get_verse_or_first_verse
 
 def peak[S: Sequence, E](it: OliveBranchIterator[S, E]) -> E:
     return it._sequence[it._index] 

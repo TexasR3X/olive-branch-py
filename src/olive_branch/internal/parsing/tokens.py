@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from typing import overload
-from olive_branch.books import Book, get_book_from_str
+from olive_branch.internal.books import Book, get_book_from_str
 
 class Token:
     def get_book(self) -> Book:

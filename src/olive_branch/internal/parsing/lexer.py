@@ -1,5 +1,5 @@
-from olive_branch.parsing.iterators import StringIterator
-from olive_branch.parsing.tokens import BookToken, ChapterToken, TokenList, VerseToken
+from olive_branch.internal.parsing.iterators import StringIterator
+from olive_branch.internal.parsing.tokens import BookToken, ChapterToken, TokenList, VerseToken
 
 class Lexer:
     def __init__(self, string: str):

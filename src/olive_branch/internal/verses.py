@@ -1,5 +1,4 @@
-from olive_branch import Book
-from olive_branch.books import MORONI
+from olive_branch.internal.books import Book, MORONI
 
 class Verse:
     """

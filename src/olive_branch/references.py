@@ -1,7 +1,7 @@
-from olive_branch.books import Book, get_book_from_str
-from olive_branch.parsing.iterators import VerseIterator
-from olive_branch.parsing.parser import Parser
-from olive_branch.verses import Verse, VerseRange, get_verse_or_first_verse, get_verse_or_last_verse
+from olive_branch.internal.books import Book, get_book_from_str
+from olive_branch.internal.parsing.iterators import VerseIterator
+from olive_branch.internal.parsing.parser import Parser
+from olive_branch.internal.verses import Verse, VerseRange, get_verse_or_first_verse, get_verse_or_last_verse
 
 class ScriptureReference:
     """
