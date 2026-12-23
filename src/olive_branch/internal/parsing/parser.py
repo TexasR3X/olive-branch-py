@@ -1,8 +1,8 @@
-from olive_branch.internal.books import Book
-from olive_branch.internal.parsing.iterators import TokenIterator
+from olive_branch.internal.books import Book, get_book_from_str
+from olive_branch.internal.parsing.iterators import StringIterator, TokenIterator
 from olive_branch.internal.parsing.lexer import Lexer
 from olive_branch.internal.parsing.tokens import BookToken, ChapterToken, TokenList, VerseToken
-from olive_branch.internal.verses import Verse, VerseRange
+from olive_branch.internal.verses import Verse, VerseRange, get_verse_range_for_book, get_verse_range_for_chapter
 
 class Parser:
     def __init__(self, tokens: TokenList):
@@ -233,3 +233,47 @@ class Parser:
         tokens = Lexer.lex(ref)
 
         return Parser._parse_tokens(tokens)
+
+    @staticmethod
+    def parse_book_only(ref: str):
+        it = StringIterator(ref)
+
+        book = get_book_from_str(
+            it.expect_get_name(err="Expected a book name")
+        )
+
+        it.expect_get_end(err="Expected a string terminator")
+
+        return get_verse_range_for_book(book)
+
+    @staticmethod
+    def parse_chapter_only(ref: str):
+        it = StringIterator(ref)
+
+        book = get_book_from_str(
+            it.expect_get_name(err="Expected a book name")
+        )
+
+        chapter = it.expect_get_num(err="Expected a chapter number")
+
+        it.expect_get_end(err="Expected a string terminator")
+
+        return get_verse_range_for_chapter(book, chapter)
+
+    @staticmethod
+    def parse_verse_only(ref: str):
+        it = StringIterator(ref)
+
+        book = get_book_from_str(
+            it.expect_get_name(err="Expected a book name")
+        )
+
+        chapter = it.expect_get_num(err="Expected a chapter number")
+
+        it.expect_get_char(":", err="Expected a colon")
+
+        verse_num = it.expect_get_num(err="Expected a verse number")
+
+        it.expect_get_end(err="Expected a string terminator")
+
+        return Verse(book, chapter, verse_num)
