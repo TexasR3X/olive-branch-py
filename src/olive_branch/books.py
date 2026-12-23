@@ -45,6 +45,9 @@ class Book:
     def __repr__(self):
         return f"Book({self.name})"
 
+    def contains_chapter(self, chapter: int):
+        return 1 <= chapter <= self.chapter_count
+
     @property
     def order(self):
         """
