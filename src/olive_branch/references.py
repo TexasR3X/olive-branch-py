@@ -1,6 +1,7 @@
 from olive_branch.internal.books import Book, get_book_from_str
 from olive_branch.internal.parsing.iterators import VerseIterator
 from olive_branch.internal.parsing.parser import Parser
+from olive_branch.internal.utils import create_get_fn_from_try_get_fn
 from olive_branch.internal.verses import Verse, VerseRange, get_verse_or_first_verse, get_verse_or_last_verse, get_verse_range_for_book, get_verse_range_for_chapter
 
 class ScriptureReference:
@@ -32,27 +33,60 @@ class ScriptureReference:
     def get_as_str(self):
         return str(self._verses)
 
-    def get_as_verse(self):
+    def try_get_as_book(self):
+        if len(self._verses) == 1 and self._verses[0] == get_verse_range_for_book(
+            book := self.first_verse.book._book
+        ):
+            return BookReference.create_from_book(book)
+
+        return None
+
+    @create_get_fn_from_try_get_fn(
+        try_get_as_book,
+        Exception("Reference is not contained within a book")
+    )
+    def get_as_book(self) -> BookReference:
+        ...
+
+    def try_get_as_chapter(self):
+        if len(self._verses) == 1 and self._verses[0] == get_verse_range_for_chapter(
+            book := self.first_verse.book._book,
+            chapter := self.first_verse.chapter.chapter_num
+        ):
+            return ChapterReference.create_from_chapter(book, chapter)
+
+        return None
+
+    @create_get_fn_from_try_get_fn(
+        try_get_as_chapter,
+        Exception("Reference is not contained within a chapter")
+    )
+    def get_as_chapter(self) -> ChapterReference:
+        ...
+
+    def try_get_as_verse(self):
         if len(self._verses) == 1 and isinstance(verse := self._verses[0], Verse):
-            return verse
+            return VerseReference.create_from_verse(verse)
 
-        raise Exception("Contains more than just one verse")
+        return None
 
-    def get_as_verse_range(self):
-        if len(self._verses) == 1 and isinstance(verse_range := self._verses[0], VerseRange):
-            return verse_range
-
-        raise Exception(f"`{ScriptureReference.__name__}` isn't a continuous range of verses")
+    @create_get_fn_from_try_get_fn(
+        try_get_as_verse,
+        Exception("Reference contains more than just one verse")
+    )
+    def get_as_verse(self) -> VerseReference:
+        ...
 
     def get_as_verses_and_ranges(self):
-        return (verse_or_range for verse_or_range in self._verses)
+        for verse_or_range in self._verses:
+            if isinstance(verse_or_range, Verse):
+                yield VerseReference.create_from_verse(verse_or_range)
+            else:
+                yield ScriptureReference.create_from_verses([verse_or_range])
 
-    def get_books(self):
-        yield (current_book := self.first_verse.book)
-
-        for verse_or_range in self.get_as_verses_and_ranges():
-            if current_book != (book := get_verse_or_first_verse(verse_or_range).book):
-                yield (current_book := book)
+    def get_books_in_ref(self):
+        for ref in self.split_by_book():
+            yield ref.first_verse.book
 
     def join(self, other: ScriptureReference | str):
         if isinstance(other, str):
@@ -67,7 +101,12 @@ class ScriptureReference:
         return self.split_by_book_or_chapter(split_by_book=False)
 
     def split_by_verse(self):
-        return (ScriptureReference.create_from_verses([verse]) for verse in self.verse_iter)
+        for verse_or_range in self._verses:
+            if isinstance(verse_or_range, Verse):
+                yield VerseReference.create_from_verse(verse_or_range)
+            else:
+                for verse in verse_or_range:
+                    yield VerseReference.create_from_verse(verse)
 
     def split_by_book_or_chapter(self, *, split_by_book: bool):
         it = VerseIterator(self._verses)
@@ -77,36 +116,33 @@ class ScriptureReference:
 
             yield ScriptureReference.create_from_verses(verses)
 
-    def is_in_chapter(self, book: Book | str, chapter: int):
-        # Set the `book` as the proper value
+    def is_in_book(self, book: BookReference | str):
         if isinstance(book, str):
-            book = get_book_from_str(book)
+            book = BookReference(book)
 
-        # Ensure the `chapter` exists in the `book`
-        if not book.contains_chapter(chapter):
-            raise Exception(f"{book} doesn't contain a chapter {chapter}")
+        split_refs = self.split_by_book()
 
-        for verse_or_range in self.get_as_verses_and_ranges():
-            if verse_or_range.is_not_in_chapter(book, chapter):
-                return False
+        first_ref = next(split_refs)
+        second_ref = next(split_refs, None)
 
-        return True
+        return second_ref is None and first_ref == book
 
-    def is_not_in_chapter(self, book: Book | str, chapter: int):
-        return not self.is_in_chapter(book, chapter)
-
-    def is_in_book(self, book: Book | str):
-        if isinstance(book, str):
-            book = get_book_from_str(book)
-
-        for verse_or_range in self.get_as_verses_and_ranges():
-            if not verse_or_range.is_in_book(book):
-                return False
-
-        return True
-
-    def is_not_in_book(self, book: Book | str):
+    def is_not_in_book(self, book: BookReference | str):
         return not self.is_in_book(book)
+
+    def is_in_chapter(self, chapter: ChapterReference | str):
+        if isinstance(chapter, str):
+            chapter = ChapterReference(chapter)
+
+        split_refs = self.split_by_chapter()
+
+        first_ref = next(split_refs)
+        second_ref = next(split_refs, None)
+
+        return second_ref is None and first_ref == chapter
+
+    def is_not_in_chapter(self, chapter: ChapterReference | str):
+        return not self.is_in_chapter(chapter)
 
     def _organize_verses(self):
         if len(self._verses) == 0:
@@ -177,20 +213,20 @@ class ScriptureReference:
     # TODO: Add error handling for empty `ScriptureReference`s
     @property
     def first_verse(self):
-        return get_verse_or_first_verse(self._verses[0])
+        return VerseReference.create_from_verse(
+            get_verse_or_first_verse(self._verses[0])
+        )
 
     # TODO: Add error handling for empty `ScriptureReference`s
     @property
     def last_verse(self):
-        return get_verse_or_last_verse(self._verses[-1])
+        return VerseReference.create_from_verse(
+            get_verse_or_last_verse(self._verses[-1])
+        )
 
     @property
-    def verse_iter(self):
-        for verse_or_range in self._verses:
-            if isinstance(verse_or_range, Verse):
-                yield verse_or_range
-            else:
-                yield from verse_or_range
+    def is_range(self):
+        return len(self._verses) == 1 and isinstance(self._verses[0], VerseRange)
 
     @classmethod
     def create_from_verses(
@@ -216,6 +252,14 @@ class BookReference(ScriptureReference):
     def __init__(self, ref: str):
         self._verses = [Parser.parse_book_only(ref)]
 
+    @property
+    def _book(self):
+        return self._verse_range.first.book
+
+    @property
+    def _verse_range(self):
+        return self._verses[0]
+
     @classmethod
     def create_from_book(cls, book: Book):
         instance = cls.__new__(cls)
@@ -235,6 +279,10 @@ class ChapterReference(ScriptureReference):
     @property
     def chapter_num(self):
         return self._verse_range.first.chapter
+
+    @property
+    def _book(self):
+        return self._verse_range.first.book
 
     @property
     def _verse_range(self):
